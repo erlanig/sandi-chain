@@ -8,6 +8,46 @@ Prototype pengelolaan dokumen klasifikasi (BIASA, TERBATAS, RAHASIA, SANGAT RAHA
 
 ---
 
+## Untuk juri: akun dan skenario demo
+
+**Alamat demo:** [https://sandichain.web.id](https://sandichain.web.id)
+
+Semua akun memakai password **`sandi123`**. Setiap akun punya hak berbeda, jadi coba beberapa akun untuk melihat bedanya. Paling mudah: buka satu akun di jendela biasa dan akun lain di jendela incognito.
+
+| Username | Nama (fiktif) | Jabatan | Clearance | Coba ini |
+|---|---|---|---|---|
+| `auditor.pam` | Kapten Cpm Rina Hapsari | Unit Pengamanan | RAHASIA | Menu **Pengamanan** (alert real time, tab **Risiko personel**) dan **Telusuri** |
+| `letkol.arya` | Letkol Inf Arya Wiratama | Danyon | SANGAT RAHASIA | Pemilik dokumen SANGAT RAHASIA, memberi disposisi, merevisi |
+| `kapten.andi` | Kapten Inf Andi Saputra | Pasi Ops | SANGAT RAHASIA | Penerima disposisi; bisa membuka R/001 dan R/007 |
+| `mayor.dewi` | Mayor Inf Dewi Lestari | Kasi Intel | RAHASIA | Pemilik dokumen RAHASIA; tidak bisa membuka SANGAT RAHASIA |
+| `serka.budi` | Serka Budi Santoso | Staf TU | TERBATAS | Hanya melihat dokumen BIASA dan TERBATAS; percobaannya membuka dokumen lain ditolak |
+
+**Data yang sudah terisi** (`npm run seed`, lihat [Data demo](#data-demo-seed)):
+
+| Nomor | Perihal | Klasifikasi | Pemilik | Keadaan |
+|---|---|---|---|---|
+| R/001/XI/2026 | Rencana Operasi Latihan Gabungan | SANGAT RAHASIA | letkol.arya | disposisi ke kapten.andi, sudah dibuka, ada revisi v2, ada salinan palsu yang terdeteksi |
+| R/007/XI/2026 | Rencana Pengamanan Objek Vital | SANGAT RAHASIA | letkol.arya | disposisi ke kapten.andi |
+| R/045/XI/2026 | Laporan Intelijen Mingguan | RAHASIA | mayor.dewi | dibuka mayor.dewi dan letkol.arya |
+| R/039/X/2026 | Evaluasi Pengamanan Perbatasan Triwulan III | RAHASIA | mayor.dewi | **dicabut** |
+| T/078/XI/2026 | Daftar Inventaris Kendaraan Dinas | TERBATAS | serka.budi | |
+| T/071/X/2026 | Rencana Kebutuhan Logistik Latihan | TERBATAS | kapten.andi | |
+| B/212/XI/2026 | Jadwal Piket Markas November | BIASA | serka.budi | |
+| B/215/XI/2026 | Pengumuman Apel Gabungan | BIASA | letkol.arya | |
+
+Selain itu, seed menjalankan aktivitas mencurigakan: `serka.budi` mencoba membuka lima dokumen di atas haknya dalam beberapa menit dan mendaftarkan dokumen RAHASIA. Akibatnya panel risiko langsung menandai dia **kritis**, dan alert sudah ada saat juri membuka Pengamanan.
+
+**Skenario 5 menit:**
+
+1. **Hak akses berbeda per orang.** Login `serka.budi`: daftar dokumen hanya berisi BIASA dan TERBATAS. Login `letkol.arya` di jendela lain: keempat tingkat terlihat, dan R/001 menampilkan disposisi serta jejak aksesnya.
+2. **Membuka dokumen meninggalkan jejak.** Sebagai `kapten.andi`, buka R/001 lalu tekan **Buka dokumen**. PDF tampil dengan watermark diagonal (nama dan NRP) serta footer yang berisi `tx` 16 karakter. Catat kode itu.
+3. **Penolakan langsung jadi alert.** Login `auditor.pam`, buka **Pengamanan**. Di jendela lain sebagai `serka.budi`, buka alamat `/documents/<ID R/045>/view` (ID dokumen terlihat di tab **Seluruh jejak akses** milik auditor). Permintaan ditolak, dan alert muncul di layar auditor tanpa perlu memuat ulang.
+4. **Skor risiko yang bisa dijelaskan.** Masih sebagai `auditor.pam`, buka tab **Risiko personel**. Buka baris `serka.budi` untuk melihat aturan mana yang terpicu dan chip bukti txId-nya. Setiap chip membuka penelusuran entri ledger itu.
+5. **Telusuri kebocoran.** Buka menu **Telusuri**, tempel kode `tx` dari langkah 2 (atau unggah PDF yang tadi diunduh). Sistem menunjukkan siapa pembacanya, kapan, lewat disposisi siapa, dan rantai akses dokumen itu.
+6. **Ledger tidak bisa dihapus.** Di halaman dokumen R/001, lini masa memperlihatkan seluruh riwayat: didaftarkan, ditolak, disposisi, dibuka, salinan palsu terdeteksi, revisi. Semuanya tercatat di Hyperledger Fabric dan tidak bisa diubah oleh aplikasi maupun administrator.
+
+---
+
 ## Fitur
 
 | Fitur | Cara kerja |
@@ -31,11 +71,15 @@ Prototype pengelolaan dokumen klasifikasi (BIASA, TERBATAS, RAHASIA, SANGAT RAHA
 
 ## Tampilan
 
+Tangkapan dari purwarupa yang berjalan di [sandichain.web.id](https://sandichain.web.id) (data fiktif).
+
 | Daftar dokumen | Detail & jejak akses |
 |---|---|
-| ![](docs/screenshots/1-daftar-dokumen.png) | ![](docs/screenshots/2-detail-jejak-akses.png) |
+| ![](docs/screenshots/1-daftar-dokumen.jpg) | ![](docs/screenshots/2-detail-jejak-akses.jpg) |
 | **Viewer berwatermark** | **Pusat pengamanan (alert live)** |
-| ![](docs/screenshots/3-viewer-watermark.png) | ![](docs/screenshots/4-pusat-pengamanan.png) |
+| ![](docs/screenshots/3-viewer-watermark.jpg) | ![](docs/screenshots/4-pusat-pengamanan.jpg) |
+| **Risiko personel** | **Telusuri kebocoran** |
+| ![](docs/screenshots/5-risiko-personel.jpg) | ![](docs/screenshots/6-telusuri-kebocoran.jpg) |
 
 ## Arsitektur
 
@@ -127,6 +171,23 @@ Login dengan akun demo (password `sandi123`):
 | `auditor.pam` | Unit Pam | RAHASIA | Org1 | auditor |
 
 **Mode tanda tangan di perangkat.** Dengan `SIGNING_MODE=client`, setelah login portal meminta *kartu identitas* (`backend/cards/<username>.card.json`) dan PIN `123456`. Kunci diimpor sekali per browser sebagai kunci WebCrypto yang tidak bisa diekspor; tombol **Lepas kartu** menghapusnya dari perangkat. Portal harus dibuka lewat `localhost` atau HTTPS (syarat WebCrypto).
+
+## Data demo (seed)
+
+Setelah backend jalan dan `npm run enroll` selesai, isi data untuk juri:
+
+```bash
+cd backend
+npm run seed                                  # ke http://localhost:4000
+npm run seed -- https://alamat-demo.go.id     # ke server yang sudah di-deploy
+```
+
+Skrip `scripts/seed-demo.mjs` bekerja lewat API seperti pengguna sungguhan, jadi semua aksi benar-benar ditandatangani, tercatat di ledger, dan memicu alert. Isinya: 8 dokumen fiktif di keempat tingkat klasifikasi, disposisi, revisi, pencabutan, akses sah, verifikasi salinan asli dan palsu, dan percobaan akses yang ditolak. Di akhir, skrip mencetak ID dokumen, ringkasan alert, skor risiko, dan satu txId untuk dicoba di halaman Telusuri.
+
+- **Aman dijalankan ulang.** Dokumen dengan nomor yang sudah ada dilewati, dan aktivitas hanya dijalankan saat dokumen baru dibuat.
+- **`npm run seed -- --aktivitas`** menambah aktivitas baru. Jalankan sekitar 30 menit sebelum demo: aturan risiko seperti "Penolakan beruntun" melihat 10 menit terakhir, jadi panel risiko akan ramai lagi.
+- **Password berbeda:** kalau password akun di server deploy diubah, jalankan dengan `SEED_PASSWORD=... npm run seed`.
+- **Mode tanda tangan:** dengan `SIGNING_MODE=client`, skrip membuka kartu di `backend/cards/` dengan PIN default. Untuk server yang dipakai juri, `SIGNING_MODE=server` lebih praktis karena juri tidak perlu mengimpor kartu identitas di browser.
 
 ## Demo otomatis (untuk presentasi)
 
@@ -244,6 +305,10 @@ Prototype ini sengaja disederhanakan. Untuk penggunaan nyata:
 | SeaweedFS dev | Object storage on-prem terenkripsi (MinIO/Ceph) di jaringan terisolasi. |
 
 Semua komponen berjalan on-prem tanpa internet (font disimpan di repo, tanpa CDN), sesuai untuk jaringan air-gapped. Unduhan image dan dependency hanya diperlukan saat instalasi.
+
+## Deploy ke server
+
+Purwarupa di [sandichain.web.id](https://sandichain.web.id) dipasang dengan skrip di `deploy/`: persiapan server, satu perintah deploy (jaringan Fabric, infrastruktur, aplikasi, dan data demo), konfigurasi nginx + HTTPS, serta override untuk server kecil. Langkah lengkapnya ada di [deploy/README.md](deploy/README.md).
 
 ## Docker (opsional)
 

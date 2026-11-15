@@ -9,7 +9,8 @@
     "start:keyguard": "node dist/keyguard/main.js",
     "keyguard:dev": "ts-node --transpile-only src/keyguard/main.ts",
     "enroll": "node scripts/enroll-users.mjs",
-    "test": "TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register --test test/*.test.ts"
+    "test": "TS_NODE_TRANSPILE_ONLY=1 node -r ts-node/register --test test/*.test.ts",
+    "seed": "node scripts/seed-demo.mjs"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",

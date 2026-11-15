@@ -35,6 +35,17 @@ test('telusuri: txId penuh menunjuk ke pembaca, dokumen, dan disposisi yang memb
   assert.match(m.grantedBy!.detail, /kapten\.andi/);
 });
 
+test('telusuri: disposisi berformat chaincode "kepada <MSP>/<CN>" dikenali; MSP lain tidak', () => {
+  const at = (org: string, actor: string, tx: string, m: number) => ({ ...L(tx, 'DOC-20261110-CCCCCC', 'ACCESS_GRANTED', actor, T(m)), actorOrg: org });
+  const real = [
+    L(hex('3'), 'DOC-20261110-CCCCCC', 'DISPOSITION', 'letkol.arya', T(1), 'kepada Org2MSP/kapten.andi: Pelajari dan siapkan paparan'),
+    at('Org2MSP', 'kapten.andi', hex('4'), 2),
+    at('Org1MSP', 'kapten.andi', hex('5'), 3), // CN sama di org lain: bukan penerima disposisi
+  ];
+  assert.equal(buildTrace(real, users, { txId: hex('4') }).matches[0].grantedBy?.txId, hex('3'));
+  assert.equal(buildTrace(real, users, { txId: hex('5') }).matches[0].grantedBy, null);
+});
+
 test('telusuri: awalan 16 karakter (seperti di footer watermark) cukup; huruf besar diterima', () => {
   const r = buildTrace(logs, users, { txId: hex('a').slice(0, 16).toUpperCase() });
   assert.equal(r.status, 'found');

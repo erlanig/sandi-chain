@@ -109,8 +109,11 @@ export function buildTrace(logs: AuditLog[], users: PersonInfo[], q: TraceQuery)
     .map((access): TraceMatch => {
       const custody = logs.filter((l) => l.docId === access.docId).sort(byTime);
       const suspectActivity = custody.filter((l) => l.actor === access.actor);
+      // Chaincode menulis "kepada <MSP>/<CN>: catatan" (format lama: "kepada <CN>: catatan").
+      // Awalan MSP harus sama dengan org pembaca, supaya CN yang sama di org lain tidak tertukar.
+      const toReader = new RegExp(`kepada\\s+(?:${escapeRe(access.actorOrg)}/)?${escapeRe(access.actor)}\\b`);
       const grantedBy =
-        [...custody].reverse().find((l) => l.action === 'DISPOSITION' && new RegExp(`kepada\\s+${escapeRe(access.actor)}\\b`).test(l.detail) && l.timestamp <= access.timestamp) ?? null;
+        [...custody].reverse().find((l) => l.action === 'DISPOSITION' && toReader.test(l.detail) && l.timestamp <= access.timestamp) ?? null;
 
       const readers = new Map<string, Reader>();
       for (const l of custody) {

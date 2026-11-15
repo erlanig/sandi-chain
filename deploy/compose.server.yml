@@ -1,0 +1,37 @@
+# Override untuk server bersama yang kecil (2 vCPU, RAM 2 GB, ada aplikasi lain):
+#   docker compose -f docker-compose.yml -f deploy/compose.server.yml --profile app up -d
+# - frontend tidak dibuild di server (Next.js build butuh 1-1,5 GB RAM); hasil build dari
+#   deploy/build-frontend.sh dikirim ke deploy/frontend-dist dan hanya dijalankan di sini.
+# - batas memori per container supaya aplikasi lain di server tetap kebagian.
+services:
+  postgres:
+    mem_limit: 192m
+    restart: unless-stopped
+  s3:
+    mem_limit: 256m
+    restart: unless-stopped
+  vault:
+    mem_limit: 160m
+    # dev mode in-memory: JANGAN restart otomatis; restart = kunci hilang (lihat deploy/README.md)
+    restart: "no"
+  backend:
+    # wallet/ berisi key.pem mode 600 milik user deploy: container berjalan dengan UID yang sama
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    mem_limit: 640m
+    restart: unless-stopped
+    environment:
+      NODE_OPTIONS: --max-old-space-size=448
+  keyguard:
+    user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+    mem_limit: 224m
+    restart: unless-stopped
+    environment:
+      NODE_OPTIONS: --max-old-space-size=160
+  frontend:
+    build:
+      context: ./deploy/frontend-dist
+      dockerfile: Dockerfile
+    mem_limit: 256m
+    restart: unless-stopped
+    environment:
+      NODE_OPTIONS: --max-old-space-size=192

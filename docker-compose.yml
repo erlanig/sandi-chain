@@ -94,7 +94,7 @@ services:
     build:
       context: ./frontend
       args: { BACKEND_URL: "http://backend:4000" }
-    ports: ["3000:3000"]
+    ports: ["127.0.0.1:3000:3000"]   # di server, nginx yang membuka ke publik
     depends_on: [backend]
 
 volumes:
