@@ -1,430 +1,381 @@
 {
  "fps": 30,
- "total": 262.163,
+ "total": 254.8,
+ "slotRule": "panduan x 1.18 + 0.35 s",
  "scenes": [
   {
    "scene": 1,
    "start": 0.0,
-   "end": 17.036,
-   "duration": 17.036,
+   "end": 17.866667,
+   "duration": 17.866667,
    "sentences": [
     {
      "id": "S01",
-     "text": "Bayangkan sebuah dokumen rahasia bocor.",
-     "start": 1.2,
-     "end": 3.925,
-     "rel": 1.2,
-     "phr": [
-      1.2
-     ]
+     "text": "Sebuah dokumen rahasia bocor.",
+     "start": 1.6,
+     "end": 4.733333,
+     "rel": 1.6,
+     "slot": 3.133333,
+     "guide": 2.364,
+     "source": "panduan"
     },
     {
      "id": "S02",
      "text": "Banyak orang pernah membukanya. Siapa pelakunya?",
-     "start": 4.975,
-     "end": 8.559,
-     "rel": 4.975,
-     "phr": [
-      4.975,
-      7.42
-     ]
+     "start": 5.033333,
+     "end": 9.666667,
+     "rel": 5.033333,
+     "slot": 4.633333,
+     "guide": 3.64,
+     "source": "panduan"
     },
     {
      "id": "S03",
-     "text": "Sekarang bayangkan, dokumen itu sendiri yang mencatat siapa saja yang membukanya.",
-     "start": 9.809,
-     "end": 15.536,
-     "rel": 9.809,
-     "phr": [
-      9.809,
-      11.296
-     ]
+     "text": "Sekarang bayangkan dokumen itu sendiri yang mencatat siapa saja yang membukanya.",
+     "start": 9.966667,
+     "end": 17.466667,
+     "rel": 9.966667,
+     "slot": 7.5,
+     "guide": 6.068,
+     "source": "panduan"
     }
    ]
   },
   {
    "scene": 2,
-   "start": 17.036,
-   "end": 39.036,
-   "duration": 22,
+   "start": 17.866667,
+   "end": 35.933333,
+   "duration": 18.066667,
    "sentences": [
     {
      "id": "S04",
-     "text": "Pada banyak sistem, jejak akses disimpan di server yang bisa diubah administratornya.",
-     "start": 20.227,
-     "end": 26.349,
-     "rel": 3.191,
-     "phr": [
-      3.191,
-      4.687
-     ]
+     "text": "Di banyak sistem, jejak akses disimpan di server yang bisa diubah administratornya.",
+     "start": 18.366667,
+     "end": 26.5,
+     "rel": 0.5,
+     "slot": 8.133333,
+     "guide": 6.6,
+     "source": "panduan"
     },
     {
      "id": "S05",
      "text": "Log bisa dihapus. Akun bisa dipinjam. Dan setelah bocor, penyelidikan dimulai dari nol.",
-     "start": 31.186,
-     "end": 38.036,
-     "rel": 14.15,
-     "phr": [
-      14.15,
-      15.845,
-      17.702,
-      19.127
-     ]
+     "start": 26.9,
+     "end": 35.533333,
+     "rel": 9.033333,
+     "slot": 8.633333,
+     "guide": 7.032,
+     "source": "panduan"
     }
    ]
   },
   {
    "scene": 3,
-   "start": 39.036,
-   "end": 53.036,
-   "duration": 14,
+   "start": 35.933333,
+   "end": 47.266667,
+   "duration": 11.333333,
    "sentences": [
     {
      "id": "S06",
-     "text": "Kami Pasukan Bima. Ini SANDI-Chain: sistem integritas dan jejak akses dokumen klasifikasi, di atas blockchain.",
-     "start": 41.681,
-     "end": 50.536,
-     "rel": 2.645,
-     "phr": [
-      2.645,
-      4.444,
-      5.976,
-      10.267,
-      11.189
-     ]
+     "text": "Kami Pasukan Bima. Ini SANDI-Chain: integritas dan jejak akses dokumen klasifikasi, di atas blockchain.",
+     "start": 36.333333,
+     "end": 46.866667,
+     "rel": 0.4,
+     "slot": 10.533333,
+     "guide": 8.632,
+     "source": "panduan"
     }
    ]
   },
   {
    "scene": 4,
-   "start": 53.036,
-   "end": 115.068,
-   "duration": 62.032,
+   "start": 47.266667,
+   "end": 116.866667,
+   "duration": 69.6,
    "sentences": [
     {
      "id": "S07",
      "text": "Pertama, mencegah. File tidak pernah masuk ke blockchain. File dienkripsi, dan yang dicatat di ledger hanya sidik jarinya.",
-     "start": 53.836,
-     "end": 62.988,
+     "start": 48.066667,
+     "end": 59.8,
      "rel": 0.8,
-     "phr": [
-      0.8,
-      1.555,
-      2.774,
-      4.842,
-      5.586,
-      6.97
-     ]
+     "slot": 11.733333,
+     "guide": 9.659,
+     "source": "panduan"
     },
     {
      "id": "S08",
-     "text": "Siapa boleh membuka apa, diputuskan oleh chaincode berdasarkan atribut di sertifikat personel. Bukan oleh aplikasi, dan bukan oleh administrator.",
-     "start": 64.438,
-     "end": 75.374,
-     "rel": 11.402,
-     "phr": [
-      11.402,
-      13.318,
-      18.571,
-      20.292
-     ]
+     "text": "Siapa boleh membuka apa diputuskan oleh chaincode, berdasarkan atribut di sertifikat personel. Bukan oleh aplikasi. Dan bukan oleh administrator.",
+     "start": 60.1,
+     "end": 74.566667,
+     "rel": 12.833333,
+     "slot": 14.466667,
+     "guide": 11.97,
+     "source": "panduan"
     },
     {
      "id": "S09",
      "text": "Setiap transaksi harus disepakati dua organisasi: Mabesad atau Kodam, dan Satuan.",
-     "start": 76.824,
-     "end": 83.485,
-     "rel": 23.788,
-     "phr": [
-      23.788,
-      24.39,
-      28.026,
-      29.57
-     ]
+     "start": 74.866667,
+     "end": 83.7,
+     "rel": 27.6,
+     "slot": 8.833333,
+     "guide": 7.2,
+     "source": "panduan"
     },
     {
      "id": "S10",
      "text": "Dalam mode perangkat, tanda tangan dibuat di perangkat personel. Kunci pribadinya tidak pernah berada di server.",
-     "start": 84.935,
-     "end": 92.573,
-     "rel": 31.899,
-     "phr": [
-      31.899,
-      33.339,
-      36.439
-     ]
+     "start": 84.0,
+     "end": 94.033333,
+     "rel": 36.733333,
+     "slot": 10.033333,
+     "guide": 8.194,
+     "source": "panduan"
     },
     {
      "id": "S11",
      "text": "Kunci dokumen pun tidak dilepas begitu saja. Ia hanya keluar jika ledger memuat catatan akses yang sah, baru, dan belum pernah dipakai.",
-     "start": 94.223,
-     "end": 104.366,
-     "rel": 41.187,
-     "phr": [
-      41.187,
-      44.748,
-      49.105,
-      49.653
-     ]
+     "start": 94.333333,
+     "end": 107.766667,
+     "rel": 47.066667,
+     "slot": 13.433333,
+     "guide": 11.077,
+     "source": "panduan"
     },
     {
      "id": "S12",
      "text": "Percobaan yang ditolak tetap tercatat, dan langsung menjadi peringatan untuk unit pengamanan.",
-     "start": 105.816,
-     "end": 112.068,
-     "rel": 52.78,
-     "phr": [
-      52.78,
-      54.333,
-      54.763,
-      55.563
-     ]
+     "start": 108.066667,
+     "end": 116.566667,
+     "rel": 60.8,
+     "slot": 8.5,
+     "guide": 6.92,
+     "source": "panduan"
     }
-   ]
+   ],
+   "card": {
+    "no": "01",
+    "word": "CEGAH"
+   }
   },
   {
    "scene": 5,
-   "start": 115.068,
-   "end": 147.89,
-   "duration": 32.822,
+   "start": 116.866667,
+   "end": 152.633333,
+   "duration": 35.766667,
    "sentences": [
     {
      "id": "S13",
      "text": "Kedua, mendeteksi. Sentinel membaca setiap kejadian di ledger, lalu menghitung skor risiko tiap personel.",
-     "start": 115.868,
-     "end": 123.685,
+     "start": 117.666667,
+     "end": 127.866667,
      "rel": 0.8,
-     "phr": [
-      0.8,
-      1.45,
-      2.719,
-      5.753,
-      7.993
-     ]
+     "slot": 10.2,
+     "guide": 8.342,
+     "source": "panduan"
     },
     {
      "id": "S14",
      "text": "Ada tujuh aturan yang bisa dijelaskan: penolakan beruntun, menyisir banyak dokumen, membuka dokumen secara massal, akses di luar jam dinas, dan lainnya.",
-     "start": 125.135,
-     "end": 136.309,
-     "rel": 10.067,
-     "phr": [
-      10.067,
-      13.217,
-      14.615,
-      16.421,
-      18.62,
-      20.46
-     ]
+     "start": 128.166667,
+     "end": 143.2,
+     "rel": 11.3,
+     "slot": 15.033333,
+     "guide": 12.441,
+     "source": "panduan"
     },
     {
      "id": "S15",
      "text": "Tidak ada kotak hitam. Setiap skor datang bersama buktinya, yang bisa diperiksa ulang di ledger.",
-     "start": 138.159,
-     "end": 144.89,
-     "rel": 23.091,
-     "phr": [
-      23.091,
-      25.05,
-      27.724
-     ]
+     "start": 143.5,
+     "end": 152.333333,
+     "rel": 26.633333,
+     "slot": 8.833333,
+     "guide": 7.203,
+     "source": "panduan"
     }
-   ]
+   ],
+   "card": {
+    "no": "02",
+    "word": "DETEKSI"
+   }
   },
   {
    "scene": 6,
-   "start": 147.89,
-   "end": 191.89,
-   "duration": 44,
+   "start": 152.633333,
+   "end": 185.3,
+   "duration": 32.666667,
    "sentences": [
     {
      "id": "S16",
-     "text": "Ketiga, menelusuri. Setiap dokumen yang dibuka diberi watermark berisi nama, NRP, waktu, dan kode transaksi.",
-     "start": 153.192,
-     "end": 162.087,
-     "rel": 5.302,
-     "phr": [
-      5.302,
-      6.042,
-      7.329,
-      10.381,
-      11.38,
-      12.186,
-      12.809
-     ]
+     "text": "Ketiga, menelusuri. Setiap dokumen yang dibuka diberi watermark: nama, NRP, waktu, dan kode transaksi.",
+     "start": 153.433333,
+     "end": 164.866667,
+     "rel": 0.8,
+     "slot": 11.433333,
+     "guide": 9.392,
+     "source": "panduan"
     },
     {
      "id": "S17",
      "text": "Kalau salinannya bocor, masukkan kode itu, atau unggah PDF-nya.",
-     "start": 167.513,
-     "end": 172.344,
-     "rel": 19.623,
-     "phr": [
-      19.623,
-      21.361,
-      22.752
-     ]
+     "start": 165.166667,
+     "end": 171.966667,
+     "rel": 12.533333,
+     "slot": 6.8,
+     "guide": 5.463,
+     "source": "panduan"
     },
     {
      "id": "S18",
      "text": "Sistem langsung menunjukkan siapa yang membukanya, kapan, lewat disposisi siapa, dan siapa lagi yang pernah membuka dokumen yang sama.",
-     "start": 178.57,
-     "end": 187.89,
-     "rel": 30.68,
-     "phr": [
-      30.68,
-      34.095,
-      34.719,
-      36.557
-     ]
+     "start": 172.266667,
+     "end": 185.0,
+     "rel": 19.633333,
+     "slot": 12.733333,
+     "guide": 10.493,
+     "source": "panduan"
     }
-   ]
+   ],
+   "card": {
+    "no": "03",
+    "word": "TELUSURI"
+   }
   },
   {
    "scene": 7,
-   "start": 191.89,
-   "end": 211.89,
-   "duration": 20,
+   "start": 185.3,
+   "end": 204.233333,
+   "duration": 18.933333,
    "sentences": [
     {
      "id": "S19",
      "text": "Keempat, membuktikan. Karena jejaknya ada di ledger, ia tidak bisa dihapus, bahkan oleh administrator.",
-     "start": 193.543,
-     "end": 201.445,
-     "rel": 1.653,
-     "phr": [
-      1.653,
-      2.423,
-      3.795,
-      5.79,
-      7.62
-     ]
+     "start": 186.1,
+     "end": 196.5,
+     "rel": 0.8,
+     "slot": 10.4,
+     "guide": 8.528,
+     "source": "panduan"
     },
     {
      "id": "S20",
      "text": "Dan perubahan satu bit saja pada sebuah salinan akan langsung terdeteksi.",
-     "start": 204.174,
-     "end": 209.39,
-     "rel": 12.284,
-     "phr": [
-      12.284,
-      15.873
-     ]
+     "start": 196.8,
+     "end": 203.833333,
+     "rel": 11.5,
+     "slot": 7.033333,
+     "guide": 5.652,
+     "source": "panduan"
     }
-   ]
+   ],
+   "card": {
+    "no": "04",
+    "word": "BUKTIKAN"
+   }
   },
   {
    "scene": 8,
-   "start": 211.89,
-   "end": 234.163,
-   "duration": 22.273,
+   "start": 204.233333,
+   "end": 229.233333,
+   "duration": 25.0,
    "sentences": [
     {
      "id": "S21",
      "text": "Semua komponennya dirancang berjalan di jaringan sendiri, tanpa cloud, termasuk di jaringan tertutup.",
-     "start": 212.69,
-     "end": 219.534,
-     "rel": 0.8,
-     "phr": [
-      0.8,
-      4.873,
-      5.797
-     ]
+     "start": 204.633333,
+     "end": 214.033333,
+     "rel": 0.4,
+     "slot": 9.4,
+     "guide": 7.673,
+     "source": "panduan"
     },
     {
      "id": "S22",
      "text": "Jalan menuju produksi sudah kami petakan: kunci di perangkat personel, Vault tingkat produksi, serta integrasi ke direktori pengguna dan SIEM yang sudah ada.",
-     "start": 221.184,
-     "end": 232.163,
-     "rel": 9.294,
-     "phr": [
-      9.294,
-      12.658,
-      14.523,
-      14.942,
-      15.369,
-      16.139
-     ]
+     "start": 214.333333,
+     "end": 228.933333,
+     "rel": 10.1,
+     "slot": 14.6,
+     "guide": 12.064,
+     "source": "panduan"
     }
    ]
   },
   {
    "scene": 9,
-   "start": 234.163,
-   "end": 246.163,
-   "duration": 12,
+   "start": 229.233333,
+   "end": 239.6,
+   "duration": 10.366667,
    "sentences": [
     {
      "id": "S23",
      "text": "Semuanya diuji: tes otomatis di backend dan chaincode, dan tiga pipeline CI yang hijau.",
-     "start": 236.886,
-     "end": 243.663,
-     "rel": 2.723,
-     "phr": [
-      2.723,
-      4.375,
-      7.004
-     ]
+     "start": 229.633333,
+     "end": 238.6,
+     "rel": 0.4,
+     "slot": 8.966667,
+     "guide": 7.309,
+     "source": "panduan"
     }
    ]
   },
   {
    "scene": 10,
-   "start": 246.163,
-   "end": 262.163,
-   "duration": 16,
+   "start": 239.6,
+   "end": 254.8,
+   "duration": 15.2,
    "sentences": [
     {
      "id": "S24a",
      "text": "Cegah.",
-     "start": 247.711,
-     "end": 248.198,
-     "rel": 1.548,
-     "phr": [
-      1.548
-     ]
+     "start": 240.2,
+     "end": 241.166667,
+     "rel": 0.6,
+     "slot": 0.966667,
+     "guide": 0.535,
+     "source": "panduan"
     },
     {
      "id": "S24b",
      "text": "Deteksi.",
-     "start": 248.898,
-     "end": 249.494,
-     "rel": 2.736,
-     "phr": [
-      2.736
-     ]
+     "start": 241.433333,
+     "end": 242.566667,
+     "rel": 1.833333,
+     "slot": 1.133333,
+     "guide": 0.655,
+     "source": "panduan"
     },
     {
      "id": "S24c",
      "text": "Telusuri.",
-     "start": 250.195,
-     "end": 250.806,
-     "rel": 4.032,
-     "phr": [
-      4.032
-     ]
+     "start": 242.833333,
+     "end": 243.966667,
+     "rel": 3.233333,
+     "slot": 1.133333,
+     "guide": 0.672,
+     "source": "panduan"
     },
     {
      "id": "S24d",
      "text": "Buktikan.",
-     "start": 251.506,
-     "end": 252.208,
-     "rel": 5.344,
-     "phr": [
-      5.344
-     ]
+     "start": 244.233333,
+     "end": 245.466667,
+     "rel": 4.633333,
+     "slot": 1.233333,
+     "guide": 0.762,
+     "source": "panduan"
     },
     {
      "id": "S25",
      "text": "Kami Pasukan Bima. Terima kasih.",
-     "start": 254.409,
-     "end": 257.163,
-     "rel": 8.246,
-     "phr": [
-      8.246,
-      10.13
-     ]
+     "start": 246.066667,
+     "end": 249.6,
+     "rel": 6.466667,
+     "slot": 3.533333,
+     "guide": 2.686,
+     "source": "panduan"
     }
    ]
   }

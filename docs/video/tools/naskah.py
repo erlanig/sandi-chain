@@ -1,146 +1,107 @@
-"""Naskah narasi untuk pengisi suara: tulis NASKAH-NARASI.md dan out/naskah-narasi.html (untuk PDF).
-Pakai: python3 -I tools/naskah.py   lalu  node tools/pdf.mjs out/naskah-narasi.html NASKAH-NARASI.pdf"""
-import html, json, pathlib, re
+"""Naskah rekaman untuk tim: out/naskah-rekaman.md + out/naskah-rekaman.html (dicetak ke PDF A4 oleh tools/pdf.mjs).
+Pakai: python3 -I tools/naskah.py && node tools/pdf.mjs out/naskah-rekaman.html out/naskah-rekaman.pdf"""
+import json, pathlib, html, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+tl = json.loads((ROOT / 'timeline.json').read_text())
+lines = {l[0]: l for l in json.loads((ROOT / 'tools/narration.json').read_text())}
+NAMA = {1: 'Cold open: Kebocoran', 2: 'Masalah', 3: 'Kelahiran', 4: 'Cegah', 5: 'Deteksi', 6: 'Telusuri', 7: 'Buktikan', 8: 'Kelayakan', 9: 'Bukti', 10: 'Penutup'}
+tc = lambda x: f'{int(x // 60)}:{x % 60:05.2f}'
+total = tl['total']
+rows = []
+for sc in tl['scenes']:
+    for s in sc['sentences']:
+        _, _, rec, tts, note = lines[s['id']]
+        rows.append({'id': s['id'], 'scene': sc['scene'], 'in': tc(s['start']), 'out': tc(s['end']), 'slot': s['slot'], 'rec': rec, 'note': note})
 
-# Perkiraan durasi = trek panduan Damayanti x (158/150) x 1,18 + 0,35 detik (rumus slot brief v2).
-try:
-    D = json.loads((ROOT / 'out/audio/durations.json').read_text())['durations']
-    EST = {k: round(v * 158 / 150 * 1.18 + 0.35, 1) for k, v in D.items()}
-except FileNotFoundError:
-    EST = {}
-
-SCENES = [
-    ('1', 'Pembuka: kebocoran', 'Layar gelap, selembar dokumen rahasia, cap SANGAT RAHASIA jatuh, tulisan besar "SIAPA?".',
-     'Pelan dan berat, seperti membuka cerita. Banyak ruang kosong.', [
-        ('S01', 'Sebuah dokumen **rahasia** / bocor.', 'Pelan. Beri jeda kecil sebelum "bocor".'),
-        ('S02', 'Banyak orang pernah membukanya. // **Siapa** pelakunya?', 'Nada "Siapa" turun, bukan naik. Ini pertanyaan serius, bukan heran.'),
-        ('S03', 'Sekarang bayangkan, / dokumen itu **sendiri** / yang mencatat siapa saja yang membukanya.', 'Sedikit lebih terang, ada harapan.'),
-    ]),
-    ('2', 'Masalah', 'Log server; satu baris dihapus, nama pelaku diganti, lalu tersisa "0 BUKTI".',
-     'Datar dan faktual. Biarkan gambarnya yang dramatis.', [
-        ('S04', 'Di banyak sistem, / jejak akses disimpan di server / yang bisa **diubah** administratornya.', ''),
-        ('S05', 'Log bisa dihapus. / Akun bisa dipinjam. // Dan setelah bocor, / penyelidikan dimulai dari **nol**.', 'Tiga pukulan pendek. Yang terakhir paling pelan.'),
-    ]),
-    ('3', 'Perkenalan', 'Lambang SANDI-Chain digambar garis demi garis, lalu judul dan PASUKAN BIMA.',
-     'Tegak dan percaya diri. Bangga, tapi tidak keras.', [
-        ('S06', 'Kami **Pasukan Bima**. // Ini **SANDI-Chain**: / integritas dan jejak akses dokumen klasifikasi, / di atas blockchain.', 'Senyum tipis di "Kami Pasukan Bima" boleh, tetap tenang.'),
-    ]),
-    ('4', '01 Cegah', 'Dokumen dienkripsi, hanya hash yang masuk ledger; sertifikat diperiksa chaincode; dua cap organisasi; kunci di perangkat; KeyGuard melepas kunci; penolakan jadi peringatan.',
-     'Menjelaskan dengan yakin. Tempo stabil, tidak terburu-buru.', [
-        ('S07', 'Pertama, **mencegah**. // File tidak pernah masuk ke blockchain. / File dienkripsi, / dan yang dicatat di ledger / hanya **sidik jarinya**.', '"Pertama, mencegah" seperti judul bab.'),
-        ('S08', 'Siapa boleh membuka apa / diputuskan oleh chaincode, / berdasarkan atribut di sertifikat personel. // **Bukan** oleh aplikasi. / Dan **bukan** oleh administrator.', 'Dua "bukan" sama beratnya.'),
-        ('S09', 'Setiap transaksi harus disepakati **dua** organisasi: / Mabesad atau Kodam, / dan Satuan.', ''),
-        ('S10', 'Dalam mode perangkat, / tanda tangan dibuat di perangkat personel. / Kunci pribadinya / **tidak pernah** berada di server.', ''),
-        ('S11', 'Kunci dokumen pun tidak dilepas begitu saja. / Ia hanya keluar jika ledger memuat catatan akses / yang **sah**, / **baru**, / dan **belum pernah** dipakai.', 'Tiga syarat diucapkan dengan ketukan rata.'),
-        ('S12', 'Percobaan yang ditolak / tetap tercatat, / dan langsung menjadi peringatan / untuk unit pengamanan.', ''),
-    ]),
-    ('5', '02 Deteksi', 'Layar Pusat Pengamanan: skor risiko personel, tujuh aturan muncul satu per satu, bukti disorot.',
-     'Analitis dan tenang, seperti analis yang yakin pada datanya.', [
-        ('S13', 'Kedua, **mendeteksi**. // Sentinel membaca setiap kejadian di ledger, / lalu menghitung skor risiko tiap personel.', ''),
-        ('S14', 'Ada **tujuh** aturan yang bisa dijelaskan: / penolakan beruntun, / menyisir banyak dokumen, / membuka dokumen secara massal, / akses di luar jam dinas, / dan lainnya.', 'Daftar: jangan dipercepat, setiap butir punya jeda.'),
-        ('S15', 'Tidak ada kotak hitam. // Setiap skor datang bersama **buktinya**, / yang bisa diperiksa ulang di ledger.', '"Tidak ada kotak hitam" tegas, lalu berhenti penuh.'),
-    ]),
-    ('6', '03 Telusuri', 'Halaman PDF ber-watermark, kamera turun ke kode transaksi; kode diketik di halaman Telusuri; pembaca dan rantai aksesnya muncul.',
-     'Sedikit lebih bertenaga, seperti detektif menemukan jejak.', [
-        ('S16', 'Ketiga, **menelusuri**. // Setiap dokumen yang dibuka diberi watermark: / nama, / NRP, / waktu, / dan kode transaksi.', ''),
-        ('S17', 'Kalau salinannya bocor, / masukkan kode itu, / atau unggah PDF-nya.', ''),
-        ('S18', 'Sistem langsung menunjukkan **siapa** yang membukanya, / kapan, / lewat disposisi siapa, / dan siapa lagi yang pernah membuka dokumen yang sama.', 'Naik pelan sampai akhir kalimat.'),
-    ]),
-    ('7', '04 Buktikan', 'Rantai empat blok; isi satu blok diubah, hash setelahnya berubah merah; dua hash berbeda karena satu bit.',
-     'Pasti dan dingin. Ini bagian "tidak bisa dibantah".', [
-        ('S19', 'Keempat, **membuktikan**. // Karena jejaknya ada di ledger, / ia tidak bisa dihapus, / bahkan oleh administrator.', ''),
-        ('S20', 'Dan perubahan **satu bit** saja pada sebuah salinan / akan langsung terdeteksi.', ''),
-    ]),
-    ('8', 'Kelayakan', 'Diagram jaringan sendiri tanpa cloud, lalu tiga langkah menuju produksi.',
-     'Matang dan realistis, seperti presentasi ke pimpinan.', [
-        ('S21', 'Semua komponennya dirancang berjalan di jaringan sendiri, / tanpa cloud, / termasuk di jaringan tertutup.', ''),
-        ('S22', 'Jalan menuju produksi sudah kami petakan: / kunci di perangkat personel, / Vault tingkat produksi, / serta integrasi ke direktori pengguna dan SIEM yang sudah ada.', ''),
-    ]),
-    ('9', 'Bukti', 'Angka hasil uji naik satu per satu: 44 tes backend, 11 tes chaincode, CI 3/3 hijau.',
-     'Ringan dan meyakinkan.', [
-        ('S23', 'Semuanya diuji: / tes otomatis di backend dan chaincode, / dan tiga pipeline CI yang **hijau**.', ''),
-    ]),
-    ('10', 'Penutup', 'Empat kata besar jatuh satu per satu, lalu lambang, PASUKAN BIMA, dan nama anggota.',
-     'Empat kata seperti ketukan palu. Penutup hangat.', [
-        ('S24a', 'Cegah.', 'Rekam sebagai berkas sendiri. Tegas, satu kata.'),
-        ('S24b', 'Deteksi.', 'Berkas sendiri.'),
-        ('S24c', 'Telusuri.', 'Berkas sendiri.'),
-        ('S24d', 'Buktikan.', 'Berkas sendiri. Paling final.'),
-        ('S25', 'Kami **Pasukan Bima**. // Terima kasih.', '"Terima kasih" lebih lembut, tutup dengan tenang.'),
-    ]),
+GAYA = ('Narator dokumenter, bukan pembaca berita. Suara rendah dan tenang, tempo sedang, jeda dipakai sebagai tenaga. '
+        'Tidak berteriak, tidak dramatis berlebihan, tidak tersenyum. Kalimat pendek diucapkan tegas dan berhenti penuh.')
+TANDA = [('**tebal**', 'kata yang ditekan'), ('/', 'jeda pendek (napas kecil)'), ('//', 'jeda panjang (sekitar 1 detik)')]
+LAFAL = [('SANDI-Chain', 'san-di cheyn'), ('blockchain', 'blok-cheyn'), ('chaincode', 'cheyn-kod'), ('ledger', 'le-jer'), ('NRP', 'en-er-pe'),
+         ('PDF', 'pe-de-ef'), ('CI', 'si-ai'), ('SIEM', 'sim'), ('Vault', 'volt')]
+SPEK = [
+ 'Pakai ruangan kecil yang banyak kain: lemari baju, atau kamar dengan kasur dan gorden. Matikan kipas dan AC. Ponsel mode pesawat.',
+ 'Pakai mikrofon USB, atau ponsel dengan aplikasi perekam yang bisa menyimpan WAV atau "lossless".',
+ 'Jarak mulut ke mikrofon 15 sampai 20 cm, sedikit menyamping supaya huruf "p" dan "b" tidak meletup.',
+ 'Pengaturan: 48 kHz, 24 bit, mono. Puncak suara sekitar -12 dBFS (jarum tidak pernah menyentuh merah).',
+ 'Rekam 2 sampai 3 take per kalimat. Diam 1 detik sebelum dan sesudah bicara.',
+ 'Satu kalimat satu berkas. Nama berkas: ID kalimat, lalu nomor take. Contoh: S07_t1.wav, S07_t2.wav.',
+ 'Simpan semua berkas di folder docs/video/vo/raw/.',
+ 'Sambil merekam, tonton out/guide-teleprompter.mp4 dan pakai headphone, supaya suara efek dan suara panduan tidak ikut terekam.',
+ 'Usahakan tiap kalimat selesai di dalam slotnya (kolom "Slot"). Kalau lebih panjang tidak apa-apa: film akan disesuaikan otomatis.',
 ]
-PRON = [('SANDI-Chain', 'san-di cheyn'), ('blockchain', 'blok-cheyn'), ('chaincode', 'cheyn-kod'), ('ledger', 'le-jer'),
-        ('watermark', 'wo-ter-mark'), ('NRP', 'en-er-pe'), ('PDF', 'pe-de-ef'), ('CI', 'si-ai'), ('SIEM', 'sim'), ('Vault', 'volt'),
-        ('Sentinel', 'sen-ti-nel'), ('KeyGuard', 'ki-gard'), ('backend', 'bek-en'), ('pipeline', 'paip-lain'), ('Mabesad', 'ma-be-sad')]
-TIPS = [
-    'Ruangan kecil yang banyak kain: lemari baju, atau kamar dengan kasur dan gorden. Matikan kipas dan AC. Ponsel mode pesawat.',
-    'Mikrofon USB atau ponsel (aplikasi perekam dengan format WAV atau lossless). Jarak mulut 15 sampai 20 cm, sedikit menyamping agar huruf "p" dan "b" tidak meletup.',
-    'Format 48 kHz, 24 bit, mono. Suara paling keras sekitar -12 dBFS (indikator jangan sampai merah).',
-    'Minum air putih, jangan susu atau kopi sebelum rekaman. Berdiri lebih baik daripada duduk.',
-    'Rekam 2 sampai 3 take per kalimat. Diam 1 detik sebelum dan sesudah bicara.',
-    'Nama berkas: S07_t1.wav, S07_t2.wav, dan seterusnya (S24a sampai S24d masing-masing satu berkas). Simpan di docs/video/vo/raw/.',
-    'Kalau salah di tengah kalimat, ulangi dari awal kalimat itu saja. Tidak perlu mengulang dari awal naskah.',
-    'Durasi di naskah hanya perkiraan. Bicara dengan tempo yang nyaman; film akan menyesuaikan panjang suaramu.',
-]
-STYLE = ('Gaya: narator film dokumenter, bukan pembaca berita. Suara rendah, tenang, tempo sedang. '
-         'Jeda adalah tenaga: berhenti penuh setelah kalimat pendek. Tidak berteriak, tidak berlebihan.')
-LEGEND = '`/` = jeda pendek (napas kecil) · `//` = jeda panjang (sekitar 1 detik) · **tebal** = kata yang ditekankan'
+SELESAI = ['Jalankan: python3 -I docs/video/tools/vo.py', 'Hasil: docs/video/out/pasukan-bima-sandi-chain.mp4 dan .srt yang selaras dengan suara.',
+           'Take yang dipakai adalah take terakhir tiap kalimat. Untuk memilih take lain, tulis di docs/video/vo/pilihan.json, contoh: {"S07": 2}.']
 
-plain = lambda s: re.sub(r'\*\*(.+?)\*\*', r'\1', s)
-md = ['# Naskah narasi: SANDI-Chain, PASUKAN BIMA', '',
-      'Untuk pengisi suara film presentasi Kartika Cyber Hackathon 2026. Suara laki-laki.', '',
-      f'**{STYLE}**', '', f'Tanda: {LEGEND}', '']
-total = sum(EST.values()) if EST else 0
-if total: md += [f'Perkiraan total suara: sekitar {int(total // 60)} menit {int(total % 60)} detik (film sekitar 4 menit, sisanya gambar dan efek suara).', '']
-for no, name, screen, mood, lines in SCENES:
-    md += [f'## Adegan {no}: {name}', '', f'*Di layar:* {screen}  ', f'*Suasana:* {mood}', '',
-           '| ID | Kalimat | Durasi | Catatan |', '|---|---|---|---|']
-    for sid, text, note in lines:
-        md.append(f'| {sid} | {text} | ±{EST.get(sid, "?")} s | {note} |')
-    md.append('')
-md += ['## Cara melafalkan', '', '| Tertulis | Ucapkan |', '|---|---|'] + [f'| {a} | {b} |' for a, b in PRON] + ['']
-md += ['## Cara merekam', ''] + [f'{i}. {t}' for i, t in enumerate(TIPS, 1)] + ['']
-(ROOT / 'NASKAH-NARASI.md').write_text('\n'.join(md))
+# ---------- Markdown ----------
+md = ['# Naskah rekaman: film SANDI-Chain', '', '**PASUKAN BIMA · Kartika Cyber Hackathon 2026**', '',
+      f'Durasi film {tc(total)} ({total:.1f} detik) · {len(rows)} berkas rekaman · suara laki-laki.', '',
+      'Film ini tidak memuat suara manusia. Tiap kalimat punya **slot**: ruang waktu di film untuk kalimat itu. '
+      'Kolom "Masuk" adalah saat mulai bicara.', '', '## Gaya bicara', '', GAYA, '', '## Tanda di naskah', '']
+md += [f'- `{a}` : {b}' for a, b in TANDA] + ['', '## Pelafalan', '', '| Tertulis | Diucapkan |', '|---|---|'] + [f'| {a} | {b} |' for a, b in LAFAL]
+md += ['', '## Cara merekam', ''] + [f'{i}. {s}' for i, s in enumerate(SPEK, 1)] + ['', '## Setelah selesai merekam', ''] + [f'{i}. {s}' for i, s in enumerate(SELESAI, 1)]
+md += ['', '## Naskah', '', '| ID | Adegan | Masuk | Keluar | Slot | Teks rekaman | Catatan |', '|---|---|---|---|---|---|---|']
+for r in rows:
+    md.append(f"| {r['id']} | {r['scene']} {NAMA[r['scene']]} | {r['in']} | {r['out']} | {r['slot']:.2f} s | {r['rec']} | {r['note']} |")
+md += ['', f'Slot dihitung dari trek panduan: durasi `say -v Damayanti -r 150` × 1,18 + 0,35 detik. Trek panduan hanya acuan tempo dan tidak ada di film.', '']
+(ROOT / 'out/naskah-rekaman.md').write_text('\n'.join(md))
 
-# HTML untuk dicetak (A4)
-b = lambda s: re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', html.escape(s)).replace('//', '<span class="p2">//</span>').replace(' / ', ' <span class="p1">/</span> ')
-fonts = (ROOT / 'film/fonts.css').read_text()
-H = [f'<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Naskah narasi SANDI-Chain</title><style>{fonts}',
-     '''@page { size: A4; margin: 16mm 15mm 16mm; }
-body { font-family: 'Plus Jakarta Sans'; color: #1b2016; font-size: 10.5pt; line-height: 1.5; margin: 0; }
-h1 { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 30pt; letter-spacing: .02em; text-transform: uppercase; margin: 0 0 2mm; line-height: 1; }
-h1 span { color: #46562a; }
-.sub { color: #555d4c; margin-bottom: 5mm; }
-.box { border: 1px solid #d6d9cf; border-left: 4px solid #46562a; border-radius: 6px; padding: 3mm 4mm; margin-bottom: 3mm; background: #f6f7f2; }
-h2 { font-family: 'Barlow Condensed'; font-weight: 700; font-size: 17pt; text-transform: uppercase; letter-spacing: .03em; margin: 7mm 0 1mm; border-bottom: 2px solid #1b2016; padding-bottom: 1mm; break-after: avoid; }
-h2 i { font-style: normal; color: #a07a12; margin-right: 3mm; }
-.meta { color: #555d4c; font-size: 9.5pt; margin-bottom: 2mm; break-after: avoid; }
-table { width: 100%; border-collapse: collapse; }
-tr { break-inside: avoid; }
-td { vertical-align: top; padding: 2.4mm 2mm; border-bottom: 1px solid #e2e4dc; }
-td.id { font-family: 'IBM Plex Mono'; font-weight: 500; width: 13mm; color: #46562a; }
-td.tx { font-size: 13pt; line-height: 1.55; }
-td.tx b { font-weight: 700; text-decoration: underline; text-decoration-color: #a9b665; text-underline-offset: 3px; text-decoration-thickness: 2px; }
-td.du { font-family: 'IBM Plex Mono'; width: 15mm; color: #555d4c; white-space: nowrap; }
-td.no { width: 48mm; color: #555d4c; font-size: 9.5pt; }
-.p1 { color: #a07a12; font-weight: 700; } .p2 { color: #c0392b; font-weight: 700; }
-.two { display: grid; grid-template-columns: 1fr 1.4fr; gap: 6mm; break-inside: avoid; }
-.two table td { padding: 1.2mm 2mm; } ol { margin: 0; padding-left: 5mm; } li { margin-bottom: 1.5mm; }
-.mono { font-family: 'IBM Plex Mono'; }
-</style></head><body>''',
-     '<h1>Naskah narasi <span>· SANDI-Chain</span></h1>',
-     '<div class="sub">PASUKAN BIMA · Kartika Cyber Hackathon 2026 · untuk pengisi suara (laki-laki)</div>',
-     f'<div class="box"><b>Gaya.</b> {html.escape(STYLE[6:])}</div>',
-     '<div class="box"><span class="p1">/</span> jeda pendek (napas kecil) &nbsp;·&nbsp; <span class="p2">//</span> jeda panjang (±1 detik) &nbsp;·&nbsp; <b style="text-decoration:underline;text-decoration-color:#a9b665;text-decoration-thickness:2px">tebal</b> kata yang ditekankan'
-     + (f' &nbsp;·&nbsp; total suara ±{int(total // 60)}:{int(total % 60):02d}' if total else '') + '</div>']
-for no, name, screen, mood, lines in SCENES:
-    H.append(f'<h2><i>{no.zfill(2)}</i>{html.escape(name)}</h2><div class="meta"><b>Di layar:</b> {html.escape(screen)}<br><b>Suasana:</b> {html.escape(mood)}</div><table>')
-    for sid, text, note in lines:
-        H.append(f'<tr><td class="id">{sid}</td><td class="tx">{b(text)}</td><td class="du">±{EST.get(sid, "?")} s</td><td class="no">{html.escape(note)}</td></tr>')
-    H.append('</table>')
-H.append('<h2><i>··</i>Lafal dan cara merekam</h2><div class="two"><table>' + ''.join(f'<tr><td>{a}</td><td class="mono">{c}</td></tr>' for a, c in PRON)
-         + '</table><ol>' + ''.join(f'<li>{html.escape(t)}</li>' for t in TIPS) + '</ol></div></body></html>')
-(ROOT / 'out').mkdir(exist_ok=True)
-(ROOT / 'out/naskah-narasi.html').write_text('\n'.join(H))
-print('ok', len(sum((s[4] for s in SCENES), [])), 'kalimat, total', round(total, 1), 's')
+# ---------- HTML untuk PDF A4 ----------
+def mark(rec):
+    t = html.escape(rec)
+    t = re.sub(r'\*\*(.+?)\*\*', r'<b>\1</b>', t)
+    t = t.replace(' // ', ' <span class="p2">//</span> ').replace(' / ', ' <span class="p1">/</span> ')
+    return t
+tr = ''.join(f"<tr><td class='id'>{r['id']}</td><td class='tc'>{r['in']}<br><span>{r['out']}</span></td><td class='sl'>{r['slot']:.1f} s</td>"
+             f"<td class='tx'>{mark(r['rec'])}</td><td class='nt'>{html.escape(r['note'])}</td></tr>"
+             + ('' ) for r in rows)
+# pemisah adegan
+body, last = [], None
+for r in rows:
+    if r['scene'] != last:
+        body.append(f"<tr class='sc'><td colspan='5'>Adegan {r['scene']} · {NAMA[r['scene']]}</td></tr>"); last = r['scene']
+    body.append(f"<tr><td class='id'>{r['id']}</td><td class='tc'>{r['in']}<br><span>{r['out']}</span></td><td class='sl'>{r['slot']:.1f} s</td>"
+                f"<td class='tx'>{mark(r['rec'])}</td><td class='nt'>{html.escape(r['note'])}</td></tr>")
+page = f"""<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Naskah rekaman SANDI-Chain</title>
+<link rel="stylesheet" href="../film/fonts.css">
+<style>
+@page {{ size: A4; margin: 16mm 14mm 16mm 14mm; }}
+* {{ box-sizing: border-box; }}
+body {{ font: 400 10.5pt/1.45 'Plus Jakarta Sans', sans-serif; color: #1b2016; margin: 0; }}
+h1 {{ font: 700 20pt/1.1 'Plus Jakarta Sans'; margin: 0 0 2mm; }}
+.sub {{ font: 600 10pt/1.3 'Plus Jakarta Sans'; color: #46562a; letter-spacing: .04em; margin-bottom: 4mm; }}
+h2 {{ font: 700 12pt/1.2 'Plus Jakarta Sans'; margin: 6mm 0 2mm; padding-bottom: 1mm; border-bottom: 1.5pt solid #1b2016; break-after: avoid; }}
+p {{ margin: 0 0 2mm; }} ol {{ margin: 0; padding-left: 5mm; }} li {{ margin-bottom: 1.2mm; }}
+.two {{ display: flex; gap: 8mm; }} .two > div {{ flex: 1; }}
+table {{ border-collapse: collapse; width: 100%; }}
+.kv td {{ padding: 1mm 2mm 1mm 0; vertical-align: top; }} .kv td:first-child {{ font-weight: 700; white-space: nowrap; width: 30mm; }}
+.kv code, .mono {{ font-family: 'IBM Plex Mono', monospace; font-size: 9.5pt; }}
+.ns {{ margin-top: 2mm; }} .ns th {{ text-align: left; font: 700 8.5pt/1.2 'Plus Jakarta Sans'; text-transform: uppercase; letter-spacing: .06em; color: #46562a; padding: 1.5mm 2mm; border-bottom: 1.5pt solid #1b2016; }}
+.ns thead {{ display: table-header-group; }}
+.ns td {{ padding: 2.6mm 2mm; border-bottom: .5pt solid #b9bdb0; vertical-align: top; }}
+.ns tr {{ break-inside: avoid; }}
+.ns .id {{ font: 500 11pt/1.3 'IBM Plex Mono'; white-space: nowrap; width: 15mm; }}
+.ns .tc {{ font: 500 9.5pt/1.35 'IBM Plex Mono'; white-space: nowrap; width: 19mm; }} .ns .tc span {{ color: #7a8070; }}
+.ns .sl {{ font: 500 9.5pt/1.35 'IBM Plex Mono'; white-space: nowrap; width: 14mm; }}
+.ns .tx {{ font: 500 12.5pt/1.5 'Plus Jakarta Sans'; }} .ns .tx b {{ font-weight: 700; background: #e9edd3; padding: 0 1mm; border-radius: 1mm; }}
+.ns .nt {{ font: 400 9pt/1.35 'Plus Jakarta Sans'; color: #555b4a; width: 33mm; font-style: italic; }}
+.p1, .p2 {{ font-family: 'IBM Plex Mono'; color: #b02a22; font-weight: 500; }}
+.ns .sc td {{ font: 700 9pt/1.2 'Plus Jakarta Sans'; text-transform: uppercase; letter-spacing: .08em; background: #1b2016; color: #f3f4f0; padding: 1.6mm 2mm; border: 0; break-after: avoid; }}
+.foot {{ margin-top: 4mm; font-size: 8.5pt; color: #555b4a; }}
+</style></head><body>
+<h1>Naskah rekaman: film SANDI-Chain</h1>
+<div class="sub">PASUKAN BIMA · KARTIKA CYBER HACKATHON 2026 · durasi {tc(total)} · {len(rows)} berkas · suara laki-laki</div>
+<p>Film ini tidak memuat suara manusia. Tiap kalimat punya <b>slot</b>: ruang waktu di film untuk kalimat itu. Kolom "Masuk" adalah saat mulai bicara.</p>
+<div class="two"><div>
+<h2>Gaya bicara</h2><p>{GAYA}</p>
+<h2>Tanda di naskah</h2><table class="kv">{''.join(f"<tr><td><code>{html.escape(a)}</code></td><td>{b}</td></tr>" for a, b in TANDA)}</table>
+</div><div>
+<h2>Pelafalan</h2><table class="kv">{''.join(f"<tr><td>{a}</td><td class='mono'>{b}</td></tr>" for a, b in LAFAL)}</table>
+</div></div>
+<h2>Cara merekam</h2><ol>{''.join(f'<li>{html.escape(s)}</li>' for s in SPEK)}</ol>
+<h2>Setelah selesai merekam</h2><ol>{''.join(f'<li>{html.escape(s)}</li>' for s in SELESAI)}</ol>
+<h2 style="break-before: page">Naskah</h2>
+<table class="ns"><thead><tr><th>ID</th><th>Masuk<br>Keluar</th><th>Slot</th><th>Teks rekaman</th><th>Catatan</th></tr></thead><tbody>{''.join(body)}</tbody></table>
+<div class="foot">Slot dihitung dari trek panduan: durasi <span class="mono">say -v Damayanti -r 150</span> × 1,18 + 0,35 detik. Trek panduan hanya acuan tempo dan tidak ada di film.</div>
+</body></html>"""
+(ROOT / 'out/naskah-rekaman.html').write_text(page)
+print(len(rows), 'kalimat; total', tc(total))

@@ -1,4 +1,5 @@
 {
+ "measuredAt": "2026-11-14",
  "docSha256": {
   "value": "4b76064fc126ee9608bf4039836cf593bdef7eba3f3ae7356bc87132f1f4adf1",
   "cmd": "shasum -a 256 docs/video/assets/R-001-XI-2026.txt"
@@ -10,7 +11,8 @@
   "char": [
    "d",
    "e"
-  ]
+  ],
+  "diffChars": 58
  },
  "chain": {
   "blocks": [
@@ -46,13 +48,16 @@
  },
  "chaincodeTests": {
   "value": 11,
-  "cmd": "cd chaincode/sandichain && go test ./... -v | grep -c '--- PASS'",
+  "cmd": "cd chaincode/sandichain && go test ./... -v | grep -c -- '--- PASS'",
   "result": "11 PASS, 0 FAIL"
  },
  "ciJobs": {
   "value": 3,
-  "cmd": "gh pr checks 2",
-  "result": "backend pass, chaincode pass, frontend pass"
+  "of": 3,
+  "cmd": "curl -s -H 'Accept: application/json' https://github.com/erlanig/sandi-chain/commit/e5fd73781db3/status-details   (setara `gh pr checks 2`; gh tidak terpasang)",
+  "result": "backend success, chaincode success, frontend success",
+  "pr": 2,
+  "head": "e5fd73781db38285193cf7f00566b55babb20058"
  },
  "grantTx": {
   "value": "e4bc38b0d391f3966a6a3dae6ad17a71aca12874a4292282c9d5ae3e00af5c66",
@@ -67,7 +72,7 @@
    56,
    "tinggi"
   ],
-  "source": "backend/src/forensics/behavior.ts atas data mock"
+  "source": "backend/src/forensics/behavior.ts atas data mock (tangkapan UI v1)"
  },
  "keyguardWindowSec": {
   "value": 120,
@@ -75,6 +80,15 @@
  },
  "rules": {
   "value": 7,
+  "names": [
+   "Penolakan beruntun",
+   "Menyisir banyak dokumen",
+   "Membuka dokumen massal",
+   "Membuka dokumen berulang",
+   "Di luar jam dinas",
+   "Salinan tidak cocok",
+   "Penolakan berulang"
+  ],
   "source": "backend/src/forensics/behavior.ts"
  }
 }

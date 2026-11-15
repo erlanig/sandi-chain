@@ -3,162 +3,153 @@
 <link rel="stylesheet" href="../film/fonts.css"><link rel="stylesheet" href="../film/film.css">
 <script src="../film/lib.js"></script>
 <style>
-  .head { left: 120px; top: 96px; font-size: 104px; white-space: nowrap; z-index: 3; }
-  .head .n { color: var(--khaki); margin-right: 26px; }
-  .page { position: absolute; left: 0; top: 0; width: 1819px; height: 2573px; transform-origin: 0 0; box-shadow: 0 60px 140px rgba(0,0,0,.6); background: #fff; }
-  .page img { position: absolute; left: 0; top: 0; width: 1819px; }
-  .leakTag { position: absolute; font: 600 28px/1 var(--mono); letter-spacing: .08em; color: #e8605a; padding: 10px 14px; border: 2px solid #e8605a; border-radius: 8px; background: rgba(10,16,11,.88); white-space: nowrap; }
-  .ul { position: absolute; background: var(--gold-hi); transform-origin: 0 50%; }
-  .ull { position: absolute; font: 500 28px/1 var(--mono); color: var(--gold-hi); white-space: nowrap; padding: 8px 12px; border-radius: 8px; background: rgba(10,16,11,.9); }
-  .bigtx { position: absolute; font: 500 76px/1 var(--mono); color: var(--gold-hi); letter-spacing: .02em; white-space: nowrap; }
+  #stage { background: #060a07; }
+  .back { left: -900px; top: -900px; width: 3720px; height: 4400px; background: radial-gradient(ellipse 1500px 1500px at 50% 40%, #182218 0%, #0b120c 50%, #060a07 100%); }
+  .page { left: 410px; top: 60px; width: 1100px; height: 1556px; background: #fff; filter: brightness(.9); overflow: hidden; border-radius: 3px; box-shadow: 0 70px 150px rgba(0,0,0,.75), 0 10px 22px rgba(0,0,0,.5); }
+  .page img { position: absolute; left: 0; top: 0; width: 1100px; }
+  .ul { position: absolute; height: 3px; background: var(--gold); transform-origin: 0 50%; }
+  .ull { position: absolute; font: 500 28px/1 var(--mono); color: var(--gold-hi); white-space: nowrap; padding: 8px 12px; border-radius: 8px; background: rgba(8,13,9,.92); }
+  .bigtx { position: absolute; font: 500 104px/1 var(--mono); color: var(--gold-hi); letter-spacing: .02em; white-space: nowrap; transform-origin: 0 0; text-shadow: 0 10px 50px rgba(0,0,0,.8); }
+  .rig { left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+  .refl { position: absolute; overflow: hidden; border-radius: 18px; opacity: .08; filter: blur(8px); transform: scaleY(-1); -webkit-mask-image: linear-gradient(0deg, #000 0%, transparent 70%); }
+  .refl img { position: absolute; left: 0; top: 0; }
   .cursor { position: absolute; width: 34px; height: 44px; z-index: 4; }
-  .inset { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px var(--hair2); }
+  .inset { position: absolute; border-radius: 14px; overflow: hidden; box-shadow: 0 40px 100px rgba(0,0,0,.75), 0 0 0 1px var(--hair2); }
   .inset img { display: block; width: 100%; }
-  .mini { position: absolute; width: 96px; height: 136px; border-radius: 4px; overflow: hidden; box-shadow: 0 16px 30px rgba(0,0,0,.5); }
+  .mini { position: absolute; width: 230px; height: 325px; border-radius: 4px; overflow: hidden; box-shadow: 0 24px 50px rgba(0,0,0,.6); background: #fff; }
   .mini img { width: 100%; display: block; }
-  .cap { position: absolute; font: 500 28px/1 var(--mono); color: var(--dim); white-space: nowrap; letter-spacing: .04em; }
+  .cap { position: absolute; font: 700 64px/1 var(--title); letter-spacing: .05em; text-transform: uppercase; color: var(--ink); white-space: nowrap; }
+  .fore { background: #020403; border-radius: 12px; }
 </style></head><body><script>
 F.boot(6, (st, F) => {
-  const { el, svg, words, reveal, show, draw, stamp, prog, E, lerp, blink, S, FR, clamp, css } = F;
-  const SC = F.scene, D = SC.duration, ph = (id) => SC.sentences.find((s) => s.id === id).phr;
-  const P16 = ph('S16'), P17 = ph('S17'), P18 = ph('S18');
-  const R = F.rects;
-  const head = el('div', 'abs title head', st, '<span class="n">03</span><span class="w"></span>');
-  const headW = words(head.querySelector('.w'), 'Telusuri'), headN = head.querySelector('.n');
+  const { el, svg, show, during, prog, E, lerp, S, Se, W, FR, clamp, css, box, blur } = F;
+  const D = F.D, C0 = F.cardEnd, R = F.rects, s17 = S('S17'), s18 = S('S18');
+  const TX = F.facts.grantTx.value.slice(0, 16);
+  F.plane('back').style.transform = 'translateZ(-300px)';
 
-  // ---------- 6a: halaman PDF ber-watermark (keluaran WatermarkService, kelas RAHASIA) ----------
-  const pclip = el('div', 'abs', st); css(pclip, { left: '0', top: '184px', width: '1920px', height: '746px', overflow: 'hidden' });
-  const page = el('div', 'page', pclip);
+  // ---------- 6a: halaman PDF ber-watermark (keluaran WatermarkService kelas RAHASIA) di bidang 3D ----------
+  const gA = F.plane(''); css(gA, { left: 0, top: 0, width: '1920px', height: '1080px' });
+  const page = el('div', 'abs page', gA);
   el('img', '', page).src = '../assets/ui/leak-1.png';
-  const band = el('div', '', page); css(band, { position: 'absolute', left: 375 + 'px', top: 664 + 'px', width: '1000px', height: '62px', border: '10px solid var(--gold-hi)', borderRadius: '18px', transform: 'rotate(-20.6deg)', transformOrigin: '50% 50%' });
-  const tok = [[190, 417, 'nama'], [541, 757, 'waktu'], [1062, 1267, 'kode transaksi']];
-  const uls = tok.map(([a, b, l]) => { const u = el('div', 'ul', page); css(u, { left: a + 'px', top: '2551px', width: b - a + 'px', height: '4px' }); return u; });
-  const leakTag = el('div', 'leakTag', st, 'SALINAN BOCOR');
-  const ulLab = tok.map(([a, b, l]) => el('div', 'ull', st, l));
-  const nrpLab = el('div', 'ull', st, 'NRP 11000003 · di watermark diagonal');
-  const bigtx = el('div', 'bigtx', st, 'e4bc38b0d391f396');
-  const pv = (v) => ({ ...v });
-  const PV0 = { cx: 909, cy: 1286, s: 0.282, sx: 1060, sy: 556 }, PV1 = { cx: 909, cy: 1286, s: 0.29, sx: 1060, sy: 556 }, PV2 = { cx: 675, cy: 2470, s: 1.22, sx: 960, sy: 560 };
-  const mixP = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), s: lerp(a.s, b.s, k), sx: lerp(a.sx, b.sx, k), sy: lerp(a.sy, b.sy, k) });
-  const pScr = (v, x, y) => ({ x: v.sx + (x - v.cx) * v.s, y: v.sy + (y - v.cy) * v.s });
+  const sweep = F.sweep(page, { a: 0.16, w: 0.5 });
+  const K = 1100 / 1819;                                   // skala gambar -> bidang
+  const tok = [[47, 405, 'nama'], [541, 757, 'waktu'], [1062, 1270, 'kode transaksi']];
+  const uls = tok.map(([a, b]) => { const u = el('div', 'ul', page); box(u, a * K, 2551 * K, (b - a) * K); return u; });
+  const ring = el('div', 'ring', page); css(ring, { borderWidth: '2.5px', borderRadius: '6px' }); box(ring, 1052 * K, 2514 * K, 226 * K, 42 * K);
+  const labs = tok.map(([a, , l]) => { const e = el('div', 'ull', F.over, l); return e; });
+  const nrp = el('div', 'ull', F.over, 'NRP 11000003 · di watermark diagonal');
+  const bigtx = el('div', 'bigtx', F.over, TX);
+  const fore = F.plane('fore'); css(fore, { left: '1560px', top: '-520px', width: '900px', height: '640px', transform: 'translateZ(380px) rotateZ(16deg)', filter: 'blur(20px)' });
 
-  // ---------- 6b/6c: halaman Telusuri sungguhan ----------
-  const W = { x: 120, y: 210, w: 1680, h: 690 };
-  const win = el('div', 'shot', st); css(win, { left: W.x + 'px', top: W.y + 'px', width: W.w + 'px', height: W.h + 'px' });
+  // ---------- 6b/6c: halaman Telusuri (tangkapan UI asli) sebagai layar fisik ----------
+  const rig = F.plane('rig');
+  const Wn = { x: 120, y: 150, w: 1680, h: 760 };
+  const win = el('div', 'shot', rig); box(win, Wn.x, Wn.y, Wn.w, Wn.h);
   const imE = el('img', '', win); imE.src = '../assets/ui/trace_empty.png';
   const typ = el('div', '', win); css(typ, { position: 'absolute', overflow: 'hidden' });
-  const typImgs = []; for (let i = 0; i <= 16; i++) { const im = el('img', '', typ); im.src = `../assets/ui/type_${String(i).padStart(2, '0')}.png`; typImgs.push(im); }
+  const typImgs = []; for (let i = 0; i <= 16; i++) { const im = el('img', '', typ); im.src = `../assets/ui/type_${String(i).padStart(2, '0')}.png`; css(im, { width: '100%', position: 'absolute', left: 0, top: 0 }); typImgs.push(im); }
   const imR = el('img', '', win); imR.src = '../assets/ui/trace_result.png';
   const imF = el('img', '', win); imF.src = '../assets/ui/trace_full.png';
-  const cur = svg('svg', { viewBox: '0 0 34 44', class: 'cursor' }, st);
+  const refl = el('div', 'refl', rig); box(refl, Wn.x, Wn.y + Wn.h + 14, Wn.w, 240); const imRf = el('img', '', refl); imRf.src = '../assets/ui/trace_empty.png';
+  const ring2 = el('div', 'ring', rig);
+  const cur = svg('svg', { viewBox: '0 0 34 44', class: 'cursor' }, rig);
   svg('path', { d: 'M2 2 L2 36 L11 28 L17 42 L23 39 L17 26 L30 26 Z', fill: '#ecebe0', stroke: '#0d170f', 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, cur);
-  const sim = el('div', '', st, 'DATA SIMULASI'); sim.id = 'simlabel';
-  const ring = el('div', 'ring', st);
-  const mini = el('div', 'mini', st, '<img src="../assets/ui/leak-1.png">');
-  const inset = el('div', 'inset', st, '<img src="../assets/ui/notice.png">');
-  const insCap = el('div', 'cap', st, 'atau unggah PDF-nya: jejak dibaca dari metadata');
+  const mini = el('div', 'mini', F.over, '<img src="../assets/ui/leak-1.png">');
+  const inset = el('div', 'inset', F.over, '<img src="../assets/ui/notice.png">');
+  const insCap = el('div', 'cap', F.over, 'Jejak terbaca dari metadata PDF');
+  const sim = F.sim();
 
-  const cam = (img, v, fullW = 1920) => css(img, { width: fullW * v.s + 'px', left: W.w / 2 - v.cx * v.s + 'px', top: W.h / 2 - v.cy * v.s + 'px' });
+  const cam = (img, v) => css(img, { width: (1920 * v.s).toFixed(2) + 'px', left: (Wn.w / 2 - v.cx * v.s).toFixed(2) + 'px', top: (Wn.h / 2 - v.cy * v.s).toFixed(2) + 'px' });
   const mix = (a, b, k) => ({ cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), s: lerp(a.s, b.s, k) });
-  const toS = (v, x, y) => ({ x: W.x + W.w / 2 + (x - v.cx) * v.s, y: W.y + W.h / 2 + (y - v.cy) * v.s });
-  const T0 = { cx: 700, cy: 470, s: 1.5 }, T1 = { cx: 1180, cy: 432, s: 1.5 }, T2 = { cx: 1200, cy: 1440, s: 1.5 }, T3 = { cx: 1200, cy: 1560, s: 1.5 };
-
-  // waktu
-  const tUI = P17[0], tType = P17[1] + 0.05, tTypeEnd = tType + 1.25, tPdfTab = P17[2], tClick = P17[2] + 1.6, tRes = tClick + 0.35;
-  const tCard = tRes + 0.6, tChain = P18[3], tInset = 40.5;
-  F.cue('stamp', 1.9); F.cue('tick', tClick); F.cue('tick', tRes + 0.1); F.cue('lock', tInset + 0.75);
-  for (let i = 0; i < 16; i++) F.cue('key', tType + (i * (tTypeEnd - tType)) / 16);
-
-  const ringTo = (rr, k) => {
-    if (!rr || k <= 0) { ring.style.opacity = 0; return; }
-    const g = 1 + (1 - Math.min(1, k)) * 0.2;
-    css(ring, { left: rr.x - ((g - 1) * rr.w) / 2 + 'px', top: rr.y - ((g - 1) * rr.h) / 2 + 'px', width: rr.w * g + 'px', height: rr.h * g + 'px', opacity: clamp(k * 2) });
-  };
+  const toS = (v, x, y) => ({ x: Wn.x + Wn.w / 2 + (x - v.cx) * v.s, y: Wn.y + Wn.h / 2 + (y - v.cy) * v.s });
   const rectS = (v, x0, y0, x1, y1, pad = 8) => { const a = toS(v, x0, y0), b = toS(v, x1, y1); return { x: a.x - pad, y: a.y - pad, w: b.x - a.x + pad * 2, h: b.y - a.y + pad * 2 }; };
   const lerpR = (a, b, k) => ({ x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), w: lerp(a.w, b.w, k), h: lerp(a.h, b.h, k) });
+  const T0 = { cx: 720, cy: 480, s: 1.5 }, T1 = { cx: 1180, cy: 440, s: 1.5 }, T2 = { cx: 1200, cy: 1440, s: 1.5 }, T3 = { cx: 1200, cy: 1540, s: 1.5 };
+
+  // waktu
+  const tDown = W('S16', 'diberi watermark'), tU = [W('S16', 'nama'), W('S16', 'waktu'), W('S16', 'dan kode')], tNrp = W('S16', 'NRP');
+  const tRing = tU[2] + 0.5, tLift = Se('S16') - 0.9, tCut = s17 + 0.45;
+  const tType = W('S17', 'masukkan kode'), tTypeEnd = tType + 1.35, tTab = W('S17', 'atau unggah'), tClick = Se('S17') - 0.35, tRes = s18;
+  const tCard = W('S18', 'siapa'), tTime = W('S18', 'kapan'), tDisp = W('S18', 'lewat disposisi'), tChain = W('S18', 'dan siapa lagi'), tInset = Se('S18') - 2.7;
+  F.cue('paper', C0 + 0.1, 960); F.cue('ring', tRing, 1300); F.cue('air', tCut - 0.2, 960);
+  for (let i = 0; i < 16; i++) F.cue('key', tType + (i * (tTypeEnd - tType)) / 16, 560);
+  F.cue('ring', tTab, 760); F.cue('tick', tClick, 620); F.cue('lock', tRes + 0.15, 1200);
+  F.cue('ring', tCard + 0.3, 1100); F.cue('paper', tInset + 0.5, 1000); F.cue('lock', tInset + 0.8, 960);
+
+  const ringTo = (rr, k) => {
+    if (!rr || k <= 0) { ring2.style.opacity = 0; return; }
+    const g = 1 + (1 - Math.min(1, k)) * 0.2;
+    box(ring2, rr.x - ((g - 1) * rr.w) / 2, rr.y - ((g - 1) * rr.h) / 2, rr.w * g, rr.h * g); ring2.style.opacity = clamp(k * 2).toFixed(3);
+  };
+  // proyeksi titik pada bidang halaman ke layar (untuk label yang melayang): ukur dari DOM
+  const scr = (e) => { const r = e.getBoundingClientRect(), s = F.stage.getBoundingClientRect(), z = 1920 / s.width; return { x: (r.left - s.left) * z, y: (r.top - s.top) * z, w: r.width * z, h: r.height * z }; };
 
   return (t) => {
-    show(headN, t, P16[0] - 0.05, { dur: 0.4, dy: 14 }); reveal(headW, t, P16[0] + 0.1, { dy: 30, dur: 0.5 });
-    show(sim, t, 0.6, { dur: 0.4 });
-
-    // ===== 6a =====
-    const zk = E.ioc(prog(t, P16[3] - 0.5, 1.4));
-    let v = mixP(PV0, PV1, E.lin(prog(t, 0.6, P16[3] - 1.1)));
-    v = mixP(v, PV2, zk);
-    const arrive = E.spring(prog(t, 0.25, 1.0));
-    const pageOut = E.ioc(prog(t, tUI - 0.2, 0.8));
-    page.style.transform = `translate(${v.sx - v.cx * v.s - pageOut * 300}px, ${v.sy - 184 - v.cy * v.s + (1 - arrive) * 700}px) scale(${v.s})`;
-    page.style.opacity = (t > 0.25 ? 1 : 0) * (1 - pageOut) * (1 - 0.85 * prog(t, 14.6, 0.6));
-    page.style.visibility = t > tUI + 0.7 ? 'hidden' : 'visible';
-    // label "salinan bocor" pada sudut kanan atas halaman
-    const tl = pScr(v, 1819, 0);
-    css(leakTag, { left: tl.x - 150 + 'px', top: tl.y - 24 + 'px' });
-    stamp(leakTag, t, 1.9, 0); leakTag.style.opacity = t < 1.9 ? 0 : clamp(prog(t, 1.9, 0.1)) * (1 - prog(t, P16[3] - 0.6, 0.4));
-    // pita watermark diagonal
-    band.style.opacity = clamp(prog(t, P16[2] + 0.4, 0.3)) * (1 - prog(t, P16[3] - 0.6, 0.4));
-    band.style.transform = `rotate(-20.6deg) scale(${lerp(1.08, 1, E.oc(prog(t, P16[2] + 0.4, 0.4)))})`;
-    // garis bawah token footer
-    const tU = [P16[3], P16[5], P16[6]];
-    uls.forEach((u, i) => { u.style.transform = `scaleX(${E.oc(prog(t, tU[i], 0.35))})`; u.style.opacity = 1 - prog(t, 14.6, 0.5); u.style.height = 4 / v.s + 'px'; });
-    tok.forEach(([a, b], i) => { const p = pScr(v, a, 2580); css(ulLab[i], { left: p.x + 'px', top: p.y + 'px' }); show(ulLab[i], t, tU[i] + 0.15, { dur: 0.35, dy: 10, out: 14.6 }); });
-    const np = pScr(v, 190, 2420); css(nrpLab, { left: np.x + 'px', top: np.y + 'px' }); show(nrpLab, t, P16[4], { dur: 0.35, dy: 10, out: P16[5] });
-    // cincin: dari chip bukti adegan 5 -> lepas; lalu pada txId footer
-    let rr = null, rk = 0;
-    if (t < 0.7) { rr = { x: 276.5, y: 584.5, w: 215.2, h: 66.9 }; rk = 1 - prog(t, 0.2, 0.5); }
-    else if (t >= P16[6] && t < tUI) {
-      const a = pScr(v, 1050, 2510), b = pScr(v, 1280, 2560);
-      rr = { x: a.x, y: a.y, w: b.x - a.x, h: b.y - a.y }; rk = E.spring(prog(t, P16[6] + 0.2, 0.45)) * (1 - prog(t, 14.4, 0.3));
+    const inA = during(gA, t, C0, tCut), inB = during(rig, t, tCut);
+    fore.style.visibility = inA ? 'visible' : 'hidden';
+    sim.style.visibility = t >= C0 ? 'visible' : 'hidden';
+    if (t < tCut) {
+      // satu gerak panjang: kamera turun dari kepala halaman ke footer sambil mendekat
+      const dn = E.sine(prog(t, tDown, tU[0] - tDown + 0.6)), dr = E.sine(prog(t, C0, tDown - C0));
+      F.cam({ rx: lerp(26, 9, dn), rz: lerp(-5, -1.2, dn), y: lerp(lerp(150, 90, dr), -1530, dn), x: lerp(0, 170, dn), s: lerp(lerp(0.74, 0.79, dr), 1.62, dn) + prog(t, tU[0], 4) * 0.03 });
+      // kertas putih memenuhi bingkai saat kamera turun: key light dipersempit ke footer supaya bingkai tidak terang merata
+      F.light(lerp(900, 1010, dn), lerp(430, 790, dn), lerp(1250, 900, dn), lerp(0.62, 0.86, dn));
+    } else {
+      const k = E.sine(prog(t, tCut, D - tCut));
+      F.cam({ s: lerp(0.98, 1.02, k) });
+      F.light(lerp(700, 1100, E.sine(prog(t, tRes, 3))), 480, 1350, 0.5);
     }
-    // txId terangkat menjadi teks besar, lalu terbang ke kolom input
-    const lift = E.ioc(prog(t, 14.6, 0.8));
-    const fly = E.ioc(prog(t, tUI, 0.9));
-    const inp = toS(T0, 338, 432);
-    const bx = lerp(lerp(1050 * v.s + v.sx - v.cx * v.s + 60, 590, lift), inp.x, fly);
-    const by = lerp(lerp(500, 300, lift), inp.y - 20, fly);
-    const bs = lerp(1, 0.37, fly);
-    css(bigtx, { left: bx + 'px', top: by + 'px', transform: `scale(${bs})`, transformOrigin: '0 0', opacity: (t > 14.6 ? clamp(lift * 2) : 0) * (1 - prog(t, tType - 0.1, 0.15)) });
+    const land = E.oq(prog(t, C0, 0.9));
+    page.style.transform = `translateZ(${((1 - land) * 160).toFixed(2)}px)`;
+    sweep(t, C0 + 0.7, 2.5);
+    uls.forEach((u, i) => { u.style.transform = `scaleX(${E.ioc(prog(t, tU[i], 0.4)).toFixed(4)})`; });
+    ring.style.opacity = t >= tRing && t < tLift + 0.25 ? clamp(prog(t, tRing, 0.2)).toFixed(3) : 0;
+    ring.style.transform = `scale(${lerp(1.25, 1, E.spring(prog(t, tRing, 0.45))).toFixed(4)})`;
+    labs.forEach((l, i) => { const p = scr(uls[i]); box(l, p.x, p.y + 26); show(l, t, tU[i] + 0.2, { dur: 0.35, dy: 10, out: tLift }); l.style.visibility = inA ? 'visible' : 'hidden'; });
+    box(nrp, 1180, 330); show(nrp, t, tNrp, { dur: 0.35, dy: 10, out: tU[1] }); nrp.style.visibility = inA ? 'visible' : 'hidden';
+    // kode transaksi terangkat dari kertas menjadi teks besar, lalu terbang ke kolom input (cut on action)
+    const rp = scr(ring), lift = E.ioc(prog(t, tLift, 0.8));
+    const fly = E.ioc(prog(t, tCut - 0.25, 0.9));
+    const inp = toS(T0, 340, 437);
+    const bx = lerp(lerp(rp.x, 330, lift), inp.x, fly), by = lerp(lerp(rp.y, 420, lift), inp.y - 6, fly);
+    const bs = lerp(lerp(0.2, 1, lift), 0.26, fly);
+    css(bigtx, { left: bx.toFixed(2) + 'px', top: by.toFixed(2) + 'px', transform: `scale(${bs.toFixed(4)})`, opacity: t >= tLift && t < tType ? clamp(lift * 3).toFixed(3) : 0 });
+    blur(gA, lift * 5); gA.style.opacity = (1 - 0.55 * lift).toFixed(3);
 
     // ===== 6b =====
-    const wk = E.ioc(prog(t, tUI + 0.1, 0.8));
-    win.style.opacity = clamp(prog(t, tUI + 0.1, 0.4)) * (1 - 0.6 * E.ioc(prog(t, tInset, 0.5)));
-    win.style.transform = `translateY(${(1 - wk) * 50}px)`;
+    rig.style.transform = `rotateY(${lerp(-5, -2.5, E.sine(prog(t, tCut, D - tCut))).toFixed(3)}deg) rotateX(1.6deg)`;
     let u = T0;
-    u = mix(u, T1, E.ioc(prog(t, tCard, 1.1)));
-    u = mix(u, T2, E.ioc(prog(t, tChain, 1.6)));
-    u = mix(u, T3, E.lin(prog(t, tChain + 1.6, tInset - tChain - 1.6)));
+    u = mix(u, T1, E.sine(prog(t, tCard - 0.2, 2.0)));
+    u = mix(u, T2, E.sine(prog(t, tChain, 2.2)));
+    u = mix(u, T3, E.lin(prog(t, tChain + 2.2, Math.max(0.1, tInset - tChain - 2.2))));
     cam(imE, u); cam(imR, u); cam(imF, u);
-    // kotak pengetikan (potongan DPR 2 di koordinat CSS 316..694 x 402..462)
-    css(typ, { left: W.w / 2 + (316 - u.cx) * u.s + 'px', top: W.h / 2 + (402 - u.cy) * u.s + 'px', width: 378 * u.s + 'px', height: 60 * u.s + 'px' });
+    css(imRf, { width: (1920 * u.s).toFixed(2) + 'px', left: (Wn.w / 2 - u.cx * u.s).toFixed(2) + 'px', top: (240 - (Wn.h / 2 - u.cy * u.s) - 1080 * u.s).toFixed(2) + 'px' });
+    box(typ, Wn.w / 2 + (316 - u.cx) * u.s, Wn.h / 2 + (402 - u.cy) * u.s, 378 * u.s, 60 * u.s);
     const n = Math.max(0, Math.min(16, Math.floor(((t - tType) / (tTypeEnd - tType)) * 16) + (t >= tType ? 1 : 0)));
-    typImgs.forEach((im, i) => { im.style.width = '100%'; im.style.position = 'absolute'; im.style.left = im.style.top = 0; im.style.opacity = i === n ? 1 : 0; });
+    typImgs.forEach((im, i) => { im.style.opacity = i === n ? 1 : 0; });
     typ.style.opacity = t < tRes ? 1 : 0;
     imR.style.opacity = t >= tRes ? 1 : 0;
-    imR.style.clipPath = `inset(0 0 ${(1 - E.ioc(prog(t, tRes, 0.5))) * 100}% 0)`;
+    imR.style.clipPath = `inset(0 0 ${((1 - E.ioc(prog(t, tRes, 0.55))) * 100).toFixed(2)}% 0)`;
     imF.style.opacity = t >= tChain ? 1 : 0;
-    // kursor menuju tombol Telusuri
-    const btn = toS(T0, 504, 531), from = toS(T0, 760, 700);
-    const ck = E.ioc(prog(t, tClick - 0.6, 0.55));
-    const press = t > tClick && t < tClick + 0.18 ? 0.88 : 1;
-    css(cur, { left: lerp(from.x, btn.x, ck) + 'px', top: lerp(from.y, btn.y, ck) + 'px', opacity: t > tClick - 0.65 && t < tRes + 0.6 ? clamp(prog(t, tClick - 0.65, 0.15)) * (1 - prog(t, tRes + 0.3, 0.3)) : 0, transform: `scale(${press})`, transformOrigin: '0 0' });
-    // cincin pada UI
-    if (t >= tPdfTab && t < tClick - 0.5) { rr = rectS(T0, 565, 326, 680, 361, 6); rk = E.spring(prog(t, tPdfTab, 0.4)) * (1 - prog(t, tClick - 0.8, 0.25)); }
-    if (t >= P18[0] && t < tChain) {
+    const btn = toS(T0, 504, 531), from = toS(T0, 780, 700);
+    const ck = E.ioc(prog(t, tClick - 0.7, 0.6));
+    css(cur, { left: lerp(from.x, btn.x, ck).toFixed(2) + 'px', top: lerp(from.y, btn.y, ck).toFixed(2) + 'px', opacity: t > tClick - 0.75 && t < tRes + 0.5 ? 1 : 0, transform: `scale(${t > tClick && t < tClick + 0.18 ? 0.88 : 1})`, transformOrigin: '0 0' });
+    let rr = null, rk = 0;
+    if (t >= tTab && t < tClick - 0.6) { rr = rectS(T0, 565, 326, 680, 361, 6); rk = E.spring(prog(t, tTab, 0.4)); }
+    if (t >= tCard + 0.3 && t < tChain) {
       const A = rectS(u, 750, 248, 1610, 340), B = rectS(u, 1180, 392, 1505, 468), C = rectS(u, 745, 602, 1605, 652);
-      let r = A;
-      r = lerpR(r, B, E.ioc(prog(t, P18[1], 0.45)));
-      r = lerpR(r, C, E.ioc(prog(t, P18[2] + 0.2, 0.45)));
-      rr = r; rk = E.spring(prog(t, P18[0] + 0.3, 0.45)) * (1 - prog(t, tChain - 0.25, 0.25));
+      rr = lerpR(lerpR(A, B, E.ioc(prog(t, tTime, 0.5))), C, E.ioc(prog(t, tDisp, 0.5))); rk = E.spring(prog(t, tCard + 0.3, 0.45));
     }
-    if (t >= tChain + 1.4 && t < tInset) { rr = rectS(u, 808, 1369, 1595, 1506, 6); rk = E.spring(prog(t, tChain + 1.5, 0.45)) * (1 - prog(t, tInset - 0.2, 0.2)); }
+    if (t >= tChain + 2.0 && t < tInset) { rr = rectS(u, 808, 1369, 1595, 1506, 6); rk = E.spring(prog(t, tChain + 2.0, 0.45)); }
+    ringTo(rr, rk);
     // ===== 6c: sisipan unggah PDF =====
-    const IN = { x: 552, y: 720, w: 1154, h: 90 };
-    const dk = E.oc(prog(t, tInset, 0.55));
-    css(mini, { left: '1160px', top: lerp(80, 560, dk) + 'px', opacity: t > tInset ? 1 - prog(t, tInset + 0.7, 0.25) : 0, transform: `rotate(${lerp(-8, 0, dk)}deg)` });
-    const ik = E.spring(prog(t, tInset + 0.75, 0.5));
-    css(inset, { left: IN.x + 'px', top: IN.y + 'px', width: IN.w + 'px', opacity: clamp(prog(t, tInset + 0.75, 0.15)), transform: `scale(${lerp(0.9, 1, ik)})` });
-    css(insCap, { left: IN.x + 'px', top: IN.y - 52 + 'px' }); show(insCap, t, tInset + 0.9, { dur: 0.4, dy: 10 });
-    if (t >= tInset + 1.2) { rr = { x: IN.x - 8, y: IN.y - 8, w: IN.w + 16, h: IN.h + 16 }; rk = E.spring(prog(t, tInset + 1.2, 0.45)); }
-    ring.style.zIndex = 6; ringTo(rr, rk);
+    const IN = { x: 210, y: 620, w: 1500 };
+    const ins = t >= tInset;
+    blur(rig, ins ? 4 * E.ioc(prog(t, tInset, 0.5)) : 0); rig.style.opacity = (1 - 0.6 * E.ioc(prog(t, tInset, 0.5))).toFixed(3);
+    const dk = E.oq(prog(t, tInset + 0.1, 0.6));
+    css(mini, { left: '845px', top: lerp(-360, 250, dk).toFixed(2) + 'px', opacity: ins ? 1 : 0, transform: `rotate(${lerp(-10, -3, dk).toFixed(3)}deg)` });
+    css(inset, { left: IN.x + 'px', top: IN.y + 'px', width: IN.w + 'px', opacity: clamp(prog(t, tInset + 0.8, 0.15)).toFixed(3), transform: `scale(${lerp(0.94, 1, E.spring(prog(t, tInset + 0.8, 0.5))).toFixed(4)})` });
+    box(insCap, IN.x, IN.y + 160); show(insCap, t, tInset + 1.0, { dur: 0.45, dy: 30 });
   };
 });
 </script></body></html>

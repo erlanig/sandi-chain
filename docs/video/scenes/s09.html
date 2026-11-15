@@ -3,44 +3,50 @@
 <link rel="stylesheet" href="../film/fonts.css"><link rel="stylesheet" href="../film/film.css">
 <script src="../film/lib.js"></script>
 <style>
-  .tile { position: absolute; border: 2px solid var(--khaki); border-radius: 22px; background: var(--layer); overflow: hidden; }
-  .tile .in { position: absolute; left: 44px; top: 50px; right: 40px; }
-  .tile .num { font: 700 220px/0.8 var(--title); color: var(--ink); letter-spacing: .01em; }
-  .tile .lab { margin-top: 58px; font: 600 38px/1.2 var(--sans); }
-  .tile .src { margin-top: 18px; font: 500 28px/1 var(--mono); color: var(--dim); white-space: nowrap; }
-  .tile .run { position: absolute; left: 44px; right: 44px; bottom: 40px; height: 2px; background: var(--hair); overflow: hidden; }
-  .tile .run i { position: absolute; top: 0; width: 120px; height: 2px; background: var(--khaki); }
-  .meta { position: absolute; left: 0; width: 1920px; text-align: center; top: 150px; font: 500 28px/1 var(--mono); color: var(--dim); letter-spacing: .12em; }
+  #stage { background: #060a07; }
+  .back { left: -900px; top: -700px; width: 3720px; height: 2500px; background: radial-gradient(ellipse 1400px 760px at 50% 46%, #172116 0%, #0a100b 55%, #060a07 100%); }
+  .rowp { left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 960px 540px; }
+  .tile { position: absolute; top: 250px; width: 520px; height: 520px; border-radius: 20px; background: linear-gradient(165deg, #20281c, #151a13 70%); border: 1px solid var(--hair2); border-top: 2px solid rgba(169,182,101,.7); overflow: hidden; box-shadow: 0 60px 130px rgba(0,0,0,.72); }
+  .tile .in { position: absolute; left: 46px; top: 52px; right: 40px; }
+  .tile .num { font: 700 240px/0.82 var(--title); color: var(--ink); letter-spacing: .01em; }
+  .tile .lab { margin-top: 44px; font: 600 38px/1.2 var(--sans); }
+  .tile .src { margin-top: 18px; font: 500 28px/1 var(--mono); color: var(--khaki); white-space: nowrap; }
+  .tile .run { position: absolute; left: 46px; right: 46px; bottom: 40px; height: 2px; background: var(--hair); overflow: hidden; }
+  .tile .run i { position: absolute; top: 0; left: 0; width: 120px; height: 2px; background: var(--khaki); }
+  .meta { left: 0; width: 1920px; top: 150px; text-align: center; font: 500 28px/1 var(--mono); color: var(--dim); letter-spacing: .14em; }
 </style></head><body><script>
 F.boot(9, (st, F) => {
-  const { el, words, reveal, show, prog, E, lerp, count, FR, clamp, css } = F;
-  const SC = F.scene, P = SC.sentences[0].phr, fa = F.facts;
-  const meta = el('div', 'meta', st, 'DIUKUR ULANG SAAT RENDER · 13 NOVEMBER 2026');
+  const { el, show, prog, E, lerp, S, W, FR, clamp, css } = F;
+  const D = F.D, fa = F.facts, s = S('S23');
+  F.plane('back').style.transform = 'translateZ(-500px)';
+  const rowp = F.plane('rowp');
+  const tgl = new Date(fa.measuredAt + 'T00:00:00').toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase();
+  const meta = F.plane('meta'); meta.textContent = 'DIUKUR ULANG SAAT RENDER · ' + tgl;
   const T = [
-    { v: fa.backendTests.value, lab: 'tes backend lulus', src: 'npm test', x: 120, at: P[1] + 0.2 },
-    { v: fa.chaincodeTests.value, lab: 'tes chaincode lulus', src: 'go test ./...', x: 700, at: P[1] + 1.1 },
-    { v: fa.ciJobs.value, lab: 'pipeline CI hijau', src: 'gh pr checks 2', x: 1280, at: P[2] + 0.1, of: 3 },
+    { v: fa.backendTests.value, lab: 'tes backend lulus', src: 'npm test', x: 130, at: W('S23', 'tes otomatis') },
+    { v: fa.chaincodeTests.value, lab: 'tes chaincode lulus', src: 'go test ./... -v', x: 700, at: W('S23', 'chaincode') },
+    { v: fa.ciJobs.value, of: fa.ciJobs.of, lab: 'pipeline CI hijau', src: 'status cek PR #2', x: 1270, at: W('S23', 'dan tiga') },
   ];
-  // dari tiga chip adegan 8 menjadi tiga ubin
-  const C0 = [290, 750, 1210];
   T.forEach((d, i) => {
-    d.el = el('div', 'tile', st, `<div class="in"><div class="num">0</div><div class="lab">${d.lab}</div><div class="src">${d.src}</div></div><div class="run"><i></i></div>`);
-    d.num = d.el.querySelector('.num'); d.inn = d.el.querySelector('.in'); d.run = d.el.querySelector('.run i');
-    F.cue('tick', d.at + 0.9);
+    d.el = el('div', 'tile', rowp, `<div class="in"><div class="num">0</div><div class="lab">${d.lab}</div><div class="src">${d.src}</div></div><div class="run"><i></i></div>`);
+    d.el.style.left = d.x + 'px'; d.num = d.el.querySelector('.num'); d.run = d.el.querySelector('.run i');
+    d.sweep = F.sweep(d.el, { a: 0.09 });
+    F.cue('paper', 0.15 + i * 0.2, d.x + 260); F.cue('tick', d.at, d.x + 260); F.cue('lock', d.at + 0.9, d.x + 260);
   });
   return (t) => {
+    const k = E.sine(prog(t, 0, D));
+    rowp.style.transform = `rotateX(${lerp(9, 3, k).toFixed(3)}deg) rotateY(${lerp(-4, 1, k).toFixed(3)}deg)`;
+    F.cam({ s: lerp(0.96, 1.02, k) });
+    F.light(lerp(700, 1150, E.sine(prog(t, s, D - s - 1))), 500, 1300, 0.64);
     show(meta, t, 0.9, { dur: 0.45, dy: 10 });
     T.forEach((d, i) => {
-      const k = E.ioc(prog(t, 0.0 + i * 4 * FR, 0.8));
-      css(d.el, { left: lerp(C0[i], d.x, k) + 'px', top: lerp(770, 260, k) + 'px', width: lerp(420, 520, k) + 'px', height: lerp(72, 460, k) + 'px', borderRadius: lerp(36, 22, k) + 'px' });
-      d.el.style.opacity = 1 - E.ioc(prog(t, SC.duration - 0.6, 0.55));
-      d.inn.style.opacity = prog(t, 0.95 + i * 5 * FR, 0.4) * (1 - prog(t, SC.duration - 0.9, 0.5));
-      d.num.style.opacity = prog(t, d.at - 0.05, 0.15);
+      show(d.el, t, 0.15 + i * 0.2, { dur: 0.8, dy: 70, ease: E.oq });
       const v = Math.round(d.v * E.oc(prog(t, d.at, 0.9)));
       d.num.textContent = d.of ? `${v}/${d.of}` : String(v);
-      // garis tipis berjalan setelah angka diam
-      const r = t - (d.at + 1.4);
-      d.run.style.left = r > 0 ? ((r * 160) % 560) - 120 + 'px' : '-200px';
+      d.num.style.color = t >= d.at ? '' : 'rgba(236,235,224,.25)';
+      d.sweep(t, d.at + 0.2, 1.6);
+      const r = t - (d.at + 1.3);                           // garis tipis berjalan setelah angka diam
+      d.run.style.transform = `translateX(${r > 0 ? ((r * 170) % 560) - 120 : -200}px)`;
     });
   };
 });

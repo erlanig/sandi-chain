@@ -1,4 +1,6 @@
-"""SRT dari timeline.json; potongan sama dengan subtitel yang dibakar (film/lib.js). Pakai: python3 -I tools/srt.py"""
+"""SRT dari naskah dan slot (timeline.json). Pakai: python3 -I tools/srt.py
+Subtitel tidak dibakar ke film; berkas ini pendamping master. Tiap kalimat dibagi ke potongan <= 2 baris x 42 karakter,
+waktunya dibagi menurut jumlah karakter di dalam slot."""
 import json, pathlib
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 tl = json.loads((ROOT / 'timeline.json').read_text())
@@ -15,12 +17,11 @@ def ts(x):
 def wrap(c, n=42):
     if len(c) <= n: return c
     w = c.split(' ')
-    cands = [(max(len(' '.join(w[:i])), len(' '.join(w[i:]))), ' '.join(w[:i]) + '\n' + ' '.join(w[i:])) for i in range(1, len(w))]
-    return min(cands)[1]
+    return min((max(len(' '.join(w[:i])), len(' '.join(w[i:]))), ' '.join(w[:i]) + '\n' + ' '.join(w[i:])) for i in range(1, len(w)))[1]
 out, k = [], 1
 for sc in tl['scenes']:
     for s in sc['sentences']:
-        cs = chunks(s['text']); tot = sum(map(len, cs)); a = s['start']; d = s['end'] - s['start']
+        cs = chunks(s['text']); tot = sum(map(len, cs)); a = s['start']; d = s['slot'] - 0.35 if s['slot'] > 0.8 else s['slot']
         for c in cs:
             L = d * len(c) / tot
             out.append(f'{k}\n{ts(a)} --> {ts(a + L)}\n{wrap(c)}\n'); k += 1; a += L

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><title>Pita teleprompter</title>
+<link rel="stylesheet" href="../film/fonts.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #000; overflow: hidden; }
+  #strip { position: absolute; left: 0; top: 0; width: 1920px; height: 220px; background: #000; color: #ecebe0; font-family: 'Plus Jakarta Sans', sans-serif; }
+  #id { position: absolute; left: 40px; top: 30px; font: 500 46px/1 'IBM Plex Mono', monospace; color: #a9b665; }
+  #tc { position: absolute; left: 40px; top: 96px; font: 500 30px/1 'IBM Plex Mono', monospace; color: rgba(236,235,224,.7); }
+  #st { position: absolute; left: 40px; top: 148px; font: 600 24px/1 'Plus Jakarta Sans'; letter-spacing: .1em; text-transform: uppercase; }
+  #cur { position: absolute; left: 250px; top: 20px; width: 1340px; height: 124px; font: 600 44px/58px 'Plus Jakarta Sans'; overflow: hidden; }
+  #cur span { color: rgba(236,235,224,.56); } #cur span.on { color: #ecebe0; } #cur.wait span { color: rgba(236,235,224,.6); }
+  #nx { position: absolute; left: 250px; top: 160px; width: 1340px; font: 500 30px/40px 'Plus Jakarta Sans'; color: rgba(236,235,224,.56); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cd { position: absolute; right: 40px; top: 24px; width: 250px; height: 172px; }
+  #num { position: absolute; left: 0; right: 0; top: 0; text-align: center; font: 700 130px/1 'Barlow Condensed', sans-serif; color: #f1cf6a; }
+  #bar { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; background: rgba(236,235,224,.14); border-radius: 8px; overflow: hidden; }
+  #bar i { display: block; height: 100%; background: #f1cf6a; transform-origin: 0 50%; }
+  #prog { position: absolute; left: 250px; top: 148px; width: 1340px; height: 4px; background: rgba(236,235,224,.14); }
+  #prog i { display: block; height: 100%; background: #a9b665; transform-origin: 0 50%; }
+</style></head><body><div id="strip">
+  <div id="id"></div><div id="tc"></div><div id="st"></div>
+  <div id="cur"></div><div id="prog"><i></i></div><div id="nx"></div>
+  <div id="cd"><div id="num"></div><div id="bar"><i></i></div></div>
+</div><script>
+(async () => {
+  const tl = await fetch('../timeline.json').then((r) => r.json());
+  const S = tl.scenes.flatMap((sc) => sc.sentences);
+  const $ = (id) => document.getElementById(id);
+  // waktu tiap kata: posisi karakter x durasi bicara di dalam slot
+  S.forEach((s) => { let i = 0; s.words = s.text.split(' ').map((w) => { const o = { w, t: s.start + (i / s.text.length) * Math.max(0.2, s.slot - 0.35) }; i += w.length + 1; return o; }); });
+  let lastKey = '';
+  const tc = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+  window.__duration = tl.total;
+  // keadaan untuk QA: kalimat mana yang terlihat pada waktu t, dan ke slot mana hitung mundur menunjuk
+  window.state = (t) => {
+    t += 1e-6;                                            // batas bingkai: 9.966666 dianggap sudah 9.966667
+    const k = S.findIndex((s) => t < s.end);            // kalimat yang sedang/akan berjalan
+    const cur = k < 0 ? null : S[k];
+    const next = []; let n = 0;
+    for (let j = k + 1; k >= 0 && j < S.length && (next.length === 0 || n + S[j].text.length < 44); j++) { next.push(S[j]); n += S[j].text.length; }
+    const up = S.find((s) => t < s.start);               // slot berikutnya yang belum mulai
+    const cd = up && up.start - t <= 3 ? up.start - t : null;
+    return { cur, next, active: !!cur && t >= cur.start, cd, up };
+  };
+  window.seek = (t) => {
+    const st = window.state(t), cur = st.cur;
+    $('tc').textContent = tc(t);
+    $('id').textContent = cur ? cur.id : '';
+    $('st').textContent = !cur ? 'selesai' : st.active ? 'bicara' : 'bersiap'; $('st').style.color = st.active ? '#a9b665' : '#f1cf6a';
+    const key = cur ? cur.id : '';
+    if (key !== lastKey) { lastKey = key; $('cur').innerHTML = cur ? cur.words.map((w) => `<span>${w.w}</span>`).join(' ') : ''; $('nx').textContent = st.next.length ? 'berikutnya: ' + st.next.map((s) => s.text).join('  /  ') : ''; }
+    $('cur').className = st.active ? '' : 'wait';
+    if (cur) [...$('cur').children].forEach((e, i) => e.classList.toggle('on', st.active && t >= cur.words[i].t));
+    $('prog').firstChild.style.transform = `scaleX(${cur && st.active ? Math.min(1, (t - cur.start) / cur.slot).toFixed(4) : 0})`;
+    // hitung mundur 3-2-1: berakhir tepat di awal slot
+    $('cd').style.visibility = st.cd != null ? 'visible' : 'hidden';
+    if (st.cd != null) { $('num').textContent = Math.ceil(st.cd - 1e-6); $('bar').firstChild.style.transform = `scaleX(${(st.cd / 3).toFixed(4)})`; }
+    return true;
+  };
+  await Promise.all(['700 40px "Barlow Condensed"', '500 40px "Plus Jakarta Sans"', '600 40px "Plus Jakarta Sans"', '500 40px "IBM Plex Mono"'].map((f) => document.fonts.load(f)));
+  await document.fonts.ready;
+  window.seek(0); window.__ready = true;
+})();
+</script></body></html>

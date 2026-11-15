@@ -3,92 +3,90 @@
 <link rel="stylesheet" href="../film/fonts.css"><link rel="stylesheet" href="../film/film.css">
 <script src="../film/lib.js"></script>
 <style>
-  .win { left: 290px; top: 150px; width: 1340px; height: 730px; }
-  .bar { position: absolute; left: 0; right: 0; top: 0; height: 84px; border-bottom: 1px solid var(--hair); display: flex; align-items: center; padding: 0 40px; gap: 18px; }
-  .lbl { font: 600 34px/1 var(--sans); letter-spacing: .02em; }
-  .lbl b { font-weight: 600; color: var(--khaki); }
-  .file { margin-left: auto; font: 400 28px/1 var(--mono); color: var(--dim); }
+  #stage { background: #070c08; }
+  .back { left: -600px; top: -400px; width: 3120px; height: 1880px; background: radial-gradient(ellipse 1300px 800px at 50% 46%, #172015 0%, #0c130d 50%, #070c08 100%); }
+  .rack { background: #131a12; border: 1px solid rgba(236,235,224,.06); border-radius: 12px; }
+  .win { left: 260px; top: 130px; width: 1400px; height: 760px; overflow: hidden; box-shadow: 0 70px 150px rgba(0,0,0,.75); }
+  .bar { position: absolute; left: 0; right: 0; top: 0; height: 88px; border-bottom: 1px solid var(--hair); display: flex; align-items: center; padding: 0 44px; gap: 18px; }
+  .lbl { font: 600 36px/1 var(--sans); letter-spacing: .02em; }
+  .file { margin-left: auto; font: 400 30px/1 var(--mono); color: var(--dim); }
   .rows { position: absolute; left: 0; right: 0; top: 112px; }
-  .r { position: relative; height: 62px; line-height: 62px; padding: 0 44px; font: 400 32px/62px var(--mono); white-space: pre; overflow: hidden; color: var(--ink); }
-  .r .hl { position: absolute; inset: 4px 24px; border-radius: 8px; background: rgba(217,56,47,.28); border: 2px solid var(--red); opacity: 0; }
+  .r { position: relative; height: 64px; padding: 0 48px; font: 400 38px/64px var(--mono); white-space: pre; overflow: hidden; color: var(--ink); }
+  .r .hl { position: absolute; inset: 4px 26px; border-radius: 8px; background: rgba(217,56,47,.3); border: 2px solid var(--red); opacity: 0; }
   .r span { position: relative; }
-  .prompt { position: absolute; left: 44px; bottom: 34px; font: 400 32px/1 var(--mono); color: var(--khaki); white-space: pre; }
-  .zero { right: 690px; top: 380px; font-size: 180px; text-align: right; white-space: nowrap; }
-  .cur { width: 30px; height: 150px; background: var(--khaki); }
+  .prompt { position: absolute; left: 48px; bottom: 36px; font: 400 38px/1 var(--mono); color: var(--khaki); white-space: pre; }
+  .cur { width: 34px; height: 150px; background: var(--khaki); }
 </style></head><body><script>
 F.boot(2, (st, F) => {
-  const { el, words, reveal, show, prog, E, lerp, blink, S, FR, clamp } = F;
-  const win = el('div', 'panel win', st);
+  const { el, words, reveal, show, prog, E, lerp, blink, S, W, FR, clamp, css, blur } = F;
+  const D = F.D, s4 = S('S04'), s5 = S('S05');
+  F.plane('back').style.transform = 'translateZ(-400px)';
+  // latar: rak server lain, jauh dan buram
+  [[-340, 60, 420, 900], [1840, 40, 420, 900], [120, -260, 560, 300]].forEach(([x, y, w, h], i) => {
+    const r = F.plane('rack'); css(r, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', transform: 'translateZ(-380px)', filter: 'blur(11px)', opacity: .7 });
+  });
+  const win = F.plane('panel win');
+  const sweep = F.sweep(win, { a: 0.07 });
   const bar = el('div', 'bar', win);
-  const lbl = el('div', 'lbl', bar); const lblW = words(lbl, 'SERVER · administrator');
-  lblW[0].style.color = 'var(--khaki)';
+  const lbl = el('div', 'lbl', bar); const lblW = words(lbl, 'SERVER · administrator'); lblW[0].style.color = 'var(--khaki)';
   const file = el('div', 'file', bar, '/var/log/akses.log');
   const rowsEl = el('div', 'rows', win);
   const data = [
-    ['2026-11-07 19:49', 'DOC_CREATED   ', 'letkol.arya'],
-    ['2026-11-07 19:51', 'ACCESS_DENIED ', 'kapten.andi'],
-    ['2026-11-07 19:52', 'DISPOSITION   ', 'letkol.arya'],
-    ['2026-11-07 19:53', 'ACCESS_GRANTED', 'kapten.andi'],
-    ['2026-11-07 19:54', 'VERIFY_FAIL   ', 'kapten.andi'],
-    ['2026-11-07 19:55', 'DOC_UPDATED   ', 'letkol.arya'],
-    ['2026-11-07 19:59', 'ACCESS_DENIED ', 'serka.budi'],
-    ['2026-11-07 20:02', 'ACCESS_DENIED ', 'serka.budi'],
+    ['2026-11-07 19:49', 'DOC_CREATED   ', 'letkol.arya'], ['2026-11-07 19:51', 'ACCESS_DENIED ', 'kapten.andi'],
+    ['2026-11-07 19:52', 'DISPOSITION   ', 'letkol.arya'], ['2026-11-07 19:53', 'ACCESS_GRANTED', 'kapten.andi'],
+    ['2026-11-07 19:54', 'VERIFY_FAIL   ', 'kapten.andi'], ['2026-11-07 19:55', 'DOC_UPDATED   ', 'letkol.arya'],
+    ['2026-11-07 19:59', 'ACCESS_DENIED ', 'serka.budi'], ['2026-11-07 20:02', 'ACCESS_DENIED ', 'serka.budi'],
   ];
-  const rows = data.map(([d, a, u]) => {
-    const r = el('div', 'r', rowsEl);
-    r.hl = el('div', 'hl', r);
-    r.txt = el('span', '', r, `${d}  ${a}  `);
-    r.who = el('span', '', r, u);
-    return r;
-  });
+  const rows = data.map(([d, a, u]) => { const r = el('div', 'r', rowsEl); r.hl = el('div', 'hl', r); r.txt = el('span', '', r, `${d}  ${a}  `); r.who = el('span', '', r, u); return r; });
   const prompt = el('div', 'prompt', win);
   const PROMPT = '$ sudo nano /var/log/akses.log';
-  const zero = el('div', 'abs title zero', st); const zW = words(zero, '0 bukti');
-  const cur = el('div', 'abs cur', st);
+  const sup1 = F.super('Log bisa dihapus.', { x: 120, y: 868, size: 104 });
+  const sup2 = F.super('Akun bisa dipinjam.', { x: 120, y: 868, size: 104 });
+  const zero = F.super('0 bukti', { x: 560, y: 440, size: 200 });
+  const cur = el('div', 'abs cur', F.over); css(cur, { left: '1262px', top: '452px' }); // posisi yang sama dipakai adegan 3
+  const black = el('div', 'blackout', st);
 
-  const s4 = S('S04'), P5 = F.scene.sentences[1].phr; // [hapus, pinjam, bocor, nol]
-  const tDel = P5[0], tSwap = P5[1], tFade = P5[2], tZero = P5[3];
-  const DEL = 6, SWAP = 3;
-  rows.forEach((_, i) => F.cue('tick', 0.35 + i * 0.22));
-  F.cue('alert1', tDel + 0.02);
-  const FROM = 'kapten.andi', TO = 'mayor.dewi';
+  const tType = W('S04', 'yang bisa'), tDel = s5, tSwap = W('S05', 'Akun'), tDark = W('S05', 'Dan setelah'), tZero = W('S05', 'nol') - 0.1;
+  const DEL = 6, SWAP = 3, FROM = 'kapten.andi', TO = 'mayor.dewi';
+  rows.forEach((_, i) => F.cue('tick', 0.2 + i * 0.16, 700));
+  for (let i = 0; i < PROMPT.length; i++) F.cue('key', tType + (i * 1.5) / PROMPT.length, 600);
+  F.cue('alert1', tDel + 0.05, 960); F.cue('paper', tDel + 0.6, 960);
+  for (let i = 0; i < TO.length; i++) F.cue('key', tSwap + 0.1 + i * 2 * FR, 1200);
+  F.cue('air', tDark, 960); F.cue('sub', tZero, 960, -4);
 
   return (t) => {
-    const k = E.spring(prog(t, 0.05, 0.9));
-    win.style.transform = `translateY(${(1 - k) * 40}px) scale(${lerp(1, 1.025, t / 22)})`;
-    win.style.opacity = clamp(prog(t, 0.05, 0.4)) * (1 - E.ioc(prog(t, tFade + 0.5, 0.8)));
-    reveal(lblW, t, s4, { dur: 0.45 });
-    show(file, t, s4 + 0.35, { dur: 0.5 });
-    // baris masuk satu per satu
-    let y = 0;
+    F.letterbox(1 - prog(t, 0.1, 1.2));
+    // kamera: jendela dibidik miring 12 derajat lalu meluruskan diri; push-in lambat
+    const k = E.sine(prog(t, 0, 7.5));
+    F.cam({ ry: lerp(-12, 0, k), rx: lerp(3.5, 0, k), x: lerp(70, 0, k), y: lerp(26, 0, k), s: lerp(0.97, 1, k) + prog(t, 7.5, D) * 0.03 });
+    F.light(lerp(1050, 960, k), 500, 1000, 0.72);
+    sweep(t, 1.4, 2.4);
+    reveal(lblW, t, s4 + 0.3, { dur: 0.45 }); show(file, t, 1.3, { dur: 0.4 });
     rows.forEach((r, i) => {
-      show(r, t, 0.35 + i * 0.22, { dur: 0.3, dx: -12, out: tFade + i * 3 * FR, outDur: 0.35 });
+      show(r, t, 0.2 + i * 0.16, { dur: 0.3, dx: -14, out: tDark + i * 2 * FR });
       if (i === DEL) {
-        r.hl.style.opacity = clamp(prog(t, tDel, 0.12)) * (1 - prog(t, tDel + 0.45, 0.2));
-        const c = E.ioc(prog(t, tDel + 0.55, 0.4));
-        r.style.height = 62 * (1 - c) + 'px';
-        r.txt.style.opacity = r.who.style.opacity = 1 - prog(t, tDel + 0.45, 0.15);
+        r.hl.style.opacity = (clamp(prog(t, tDel, 0.12)) * (1 - prog(t, tDel + 0.5, 0.15))).toFixed(3);
+        r.style.height = (64 * (1 - E.ioc(prog(t, tDel + 0.6, 0.4)))).toFixed(2) + 'px';
+        r.txt.style.opacity = r.who.style.opacity = (1 - prog(t, tDel + 0.5, 0.12)).toFixed(3);
       }
       if (i === SWAP) {
-        // huruf demi huruf: kapten.andi -> mayor.dewi
-        const n = Math.floor(clamp((t - tSwap) / (2 * FR), 0, 99));
-        const L = Math.max(FROM.length, TO.length);
-        let s = '';
-        for (let j = 0; j < L; j++) s += j < n ? (TO[j] ?? '') : (FROM[j] ?? '');
+        const n = Math.floor(clamp((t - tSwap - 0.1) / (2 * FR), 0, 99));
+        let s = ''; for (let j = 0; j < Math.max(FROM.length, TO.length); j++) s += j < n ? (TO[j] ?? '') : (FROM[j] ?? '');
         r.who.textContent = s;
-        r.who.style.color = t >= tSwap && t < tSwap + 1.4 ? 'var(--gold-hi)' : 'var(--ink)';
+        r.who.style.color = t >= tSwap + 0.1 && t < tDark ? 'var(--gold-hi)' : '';
       }
     });
-    // prompt administrator di jeda: membuka berkas log
-    const pk = clamp((t - 10.1) / 1.6);
-    const typed = PROMPT.slice(0, Math.floor(pk * PROMPT.length));
-    prompt.textContent = t >= 9.9 ? typed + (blink(t) && t < tDel ? '▌' : ' ') : '';
-    prompt.style.opacity = 1 - prog(t, tFade, 0.3);
-    // kursor + 0 bukti
-    reveal(zW, t, tZero, { dy: 40, dur: 0.6, out: 21.0 });
-    const ck = prog(t, tFade + 0.9, 0.4);
-    cur.style.left = '1262px'; cur.style.top = '402px';
-    cur.style.opacity = ck > 0 ? blink(t - tFade) * clamp(ck * 3) : 0;
+    const typed = PROMPT.slice(0, Math.floor(clamp((t - tType) / 1.5) * PROMPT.length));
+    prompt.textContent = t >= tType - 0.3 && t < tDark ? typed + (blink(t) ? '▌' : ' ') : '';
+    // super: jendela meredup dan sedikit buram saat judul berbicara
+    
+    reveal(sup1.w, t, tDel + 0.2, { dy: 110, dur: 0.5, out: tSwap });
+    reveal(sup2.w, t, tSwap + 0.15, { dy: 110, dur: 0.5, out: tDark });
+    win.style.opacity = (1 - 0.7 * E.ioc(prog(t, tDark + 0.3, 0.9))).toFixed(3);
+    reveal(zero.w, t, tZero, { dy: 210, dur: 0.6 });
+    cur.style.opacity = t >= tDark + 0.7 ? blink(t - tDark - 0.7) : 0; // tersisa kursor
+    // cut ke hitam 8 bingkai sebelum adegan berikutnya
+    black.style.visibility = t >= D - 8 * FR ? 'visible' : 'hidden';
   };
 });
 </script></body></html>
